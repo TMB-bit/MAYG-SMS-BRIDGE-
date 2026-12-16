@@ -45,7 +45,7 @@ jobs:
           }
           if(!db?.uuid) throw new Error("Cloudflare did not return D1 database UUID");
           const fs=await import("node:fs");
-          let toml=fs.readFileSync("wrangler.toml","utf8").replace("REPLACE_WITH_D1_DATABASE_ID",db.uuid);
+          let toml=fs.readFileSync("wrangler.toml","utf8").replace(/database_id\s*=\s*"[^"]+"/, `database_id = "${db.uuid}"`);
           toml=toml.replace(/\n\[vars\][\s\S]*$/,"\n");
           toml += "\n[vars]\nALLOWED_ORIGIN = \"https://mayg-sms-bridge.pages.dev\"\n";
           fs.writeFileSync("wrangler.toml",toml);
