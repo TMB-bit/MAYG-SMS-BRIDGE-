@@ -1,5 +1,20 @@
 "use strict";
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+// Prevent browser translation from changing MAYG labels and command names.
+document.documentElement.setAttribute("translate","no");
+document.documentElement.classList.add("notranslate");
+if(document.body){
+ document.body.setAttribute("translate","no");
+ document.body.classList.add("notranslate");
+}
+document.addEventListener("DOMContentLoaded",()=>{
+ document.body.setAttribute("translate","no");
+ document.body.classList.add("notranslate");
+ document.querySelectorAll("#loginView,#app,#loginView *,#app *").forEach(node=>{
+  node.setAttribute("translate","no");
+  node.classList.add("notranslate");
+ });
+});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 const API_BASE="https://mayg-sms-bridge.mwiseco2025.workers.dev";
 const $=id=>document.getElementById(id);let token=localStorage.getItem("mayg_session")||"",role="viewer",profile=null,events=[],commands=[],dashboard=null,isAdmin=false,aiConfigState={},freeModels=[],aiAdminLoaded=false,aiRevealTimer=null;
 function notice(message,error=false){const n=$("notice");n.textContent=message;n.classList.add("show");n.style.borderLeft=error?"3px solid #e36a78":"3px solid var(--accent)";clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.classList.remove("show"),3600);}
