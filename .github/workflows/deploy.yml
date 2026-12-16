@@ -47,7 +47,7 @@ jobs:
           const fs=await import("node:fs");
           let toml=fs.readFileSync("wrangler.toml","utf8").replace("REPLACE_WITH_D1_DATABASE_ID",db.uuid);
           toml=toml.replace(/\n\[vars\][\s\S]*$/,"\n");
-          fs.appendFileSync("wrangler.toml", "\n[vars]\nALLOWED_ORIGIN = \"https://mayg-sms-bridge.pages.dev\"\n");
+          toml += "\n[vars]\nALLOWED_ORIGIN = \"https://mayg-sms-bridge.pages.dev\"\n";
           fs.writeFileSync("wrangler.toml",toml);
           fs.appendFileSync(process.env.GITHUB_OUTPUT,`database_id=${db.uuid}\n`);
           console.log("D1 database ready:",db.name);
