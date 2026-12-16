@@ -1,3 +1,6 @@
+interface D1Result<T=unknown>{results:T[];success:boolean;meta?:unknown}
+interface D1PreparedStatement{bind(...values:unknown[]):D1PreparedStatement;first<T=Record<string,unknown>>():Promise<T|null>;all<T=Record<string,unknown>>():Promise<D1Result<T>>;run():Promise<unknown>}
+interface D1Database{prepare(query:string):D1PreparedStatement}
 export interface Env { DB: D1Database; ENROLLMENT_SECRET: string; SESSION_SECRET: string; ALLOWED_ORIGIN?: string; }
 type Obj = Record<string, unknown>;
 const json=(v:unknown,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
