@@ -2,3 +2,10 @@
 @media(max-width:1050px){.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:25px 22px 80px}.topbar{padding:0 22px}}
 @media(max-width:760px){.sidebar{transform:translateX(-105%);transition:transform .22s;width:270px;box-shadow:var(--shadow)}body.menu-open .sidebar{transform:translateX(0)}.mobile-overlay{position:fixed;inset:0;background:#02081780;z-index:19}.mobile-overlay.show{display:block}.main-area{margin-left:0}.topbar{height:65px;padding:0 14px}.mobile-only{display:block}.top-actions{gap:7px}.status-pill{font-size:0;padding:7px}.status-pill .status-dot{margin:0}.content{padding:23px 14px 95px}.two-col{grid-template-columns:1fr}.bottom-nav{display:flex;position:fixed;z-index:15;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);padding:7px 5px max(7px,env(safe-area-inset-bottom));justify-content:space-around}.bottom-nav button{background:none;border:0;color:var(--muted);font-size:9px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px}.bottom-nav button i{font-style:normal;font-size:17px}.bottom-nav button.active{color:var(--accent)}.page-heading{align-items:flex-start}.date-chip{display:none}.device-grid{grid-template-columns:1fr}.toast{right:12px;bottom:78px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.toolbar{flex-wrap:wrap}.toolbar select{width:100%}.quick-actions .btn{flex:1}.crumb{font-size:11px}.top-subtitle{display:none}}
 @media(min-width:761px){.bottom-nav{display:none}}
+
+/* Command Center and AI Playground */
+.command-shortcuts{display:flex;flex-wrap:wrap;gap:10px}
+.command-output{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2,rgba(127,145,170,.10));border:1px solid var(--border);border-radius:14px;padding:16px;min-height:64px;color:var(--text)}
+#aiTestResult{margin-top:14px;line-height:1.65}
+#commandOutput{line-height:1.65}
+#commandForm,#aiTestForm{margin-top:14px}
