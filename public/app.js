@@ -82,11 +82,18 @@ async function loadFreeModels(){
  if(!isAdmin)return;
  const output=$("aiModelsOutput");
  output.textContent="Inatafuta modeli za bure kwenye provider…";
- const result=await runDeviceOperation("ai_models_list",{},output,180000);
- const data=JSON.parse(result.result);
- freeModels=data.models||[];
- renderFreeModelOptions();
- output.textContent=freeModels.length?("Zimepatikana modeli "+freeModels.length+". Chagua moja kwa majaribio."):("Hakuna free model iliyothibitishwa. Hakikisha URL, API key na endpoint /models ni sahihi.");
+ freeModels=[];
+ let offset=0,total=0;
+ do{
+  const result=await runDeviceOperation("ai_models_list",{offset,limit:40},output,180000);
+  const data=JSON.parse(result.result);
+  total=data.available||0;
+  freeModels.push(...(data.models||[]));
+  renderFreeModelOptions();
+  offset=data.next_offset;
+  output.textContent="Imepatikana "+freeModels.length+" kati ya "+total+" modeli za bure…";
+ }while(offset!==null&&offset!==undefined&&freeModels.length<1000);
+ output.textContent=freeModels.length?("Zimepatikana modeli "+freeModels.length+" kati ya "+total+". Zote zinaweza kuchujwa kwa provider na kujaribiwa."):("Hakuna free model iliyothibitishwa. Hakikisha URL, API key na endpoint /models ni sahihi.");
 }
 async function revealAiKey(){
  if(!isAdmin)return;
@@ -148,21 +155,29 @@ async function testSelectedFreeModel(){
 async function testAllFreeModels(){
  const prompt=$("aiTestPrompt").value.trim(),output=$("aiModelsOutput");
  if(!prompt){notice("Andika swali kwenye AI Playground kwanza.",true);return;}
+ if(!freeModels.length){notice("Gundua modeli za bure kwanza.",true);return;}
  $("aiTestAllModels").disabled=true;
- output.textContent="Inajaribu modeli za bure moja baada ya nyingine. Hii inaweza kuchukua muda…";
+ const allResults=[];
+ let offset=0;
  try{
-  const result=await runDeviceOperation("ai_models_test_all",{prompt},output,360000);
-  const data=JSON.parse(result.result);
-  const heading=el("p","", "Majaribio: "+data.tested+"/"+data.available+(data.truncated?" • Orodha imezidi kikomo cha jaribio la mara moja.":""));
+  while(offset<freeModels.length){
+   output.textContent="Inajaribu modeli "+Math.min(offset+1,freeModels.length)+" hadi "+Math.min(offset+25,freeModels.length)+" kati ya "+freeModels.length+"…";
+   const result=await runDeviceOperation("ai_models_test_all",{prompt,offset},output,360000);
+   const data=JSON.parse(result.result);
+   allResults.push(...(data.results||[]));
+   (data.results||[]).forEach(row=>{const item=freeModels.find(x=>x.model===row.model&&x.base===row.base);if(item)item.tested=!!row.ok;});
+   offset=data.next_offset===null?freeModels.length:data.next_offset;
+   renderFreeModelOptions();
+  }
+  const passed=allResults.filter(x=>x.ok).length;
+  const heading=el("p","", "Majaribio yamekamilika: "+passed+" zimepita, "+(allResults.length-passed)+" zimeshindwa kati ya "+allResults.length+" modeli.");
   const list=el("div","table-list");
-  for(const row of data.results||[]){
+  for(const row of allResults){
    const line=el("div","table-row"),main=el("div","row-main"),name=el("b","",(row.ok?"✓ ":"✕ ")+row.model),meta=el("small","",row.provider),detail=el("div","row-detail",row.ok?row.answer:(row.error||"Imeshindwa"));
    main.append(name,meta);line.append(main,detail);list.append(line);
   }
-  (data.results||[]).forEach(row=>{const item=freeModels.find(x=>x.model===row.model&&x.base===row.base);if(item)item.tested=!!row.ok;});
-  renderFreeModelOptions();
   output.replaceChildren(heading,list);
- }catch(e){output.textContent="Jaribio la modeli zote limeshindwa: "+e.message;notice(e.message,true);}
+ }catch(e){output.textContent="Jaribio limesimama baada ya "+allResults.length+" modeli: "+e.message;notice(e.message,true);}
  finally{$("aiTestAllModels").disabled=false;}
 }
 async function chooseFreeModel(){
