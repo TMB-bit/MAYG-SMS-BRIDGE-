@@ -9,3 +9,13 @@
 #aiTestResult{margin-top:14px;line-height:1.65}
 #commandOutput{line-height:1.65}
 #commandForm,#aiTestForm{margin-top:14px}
+
+/* AI provider admin workspace */
+[hidden]{display:none!important}
+#aiAdminPanel .form-grid,#aiModelsPanel .form-grid{align-items:end}
+#aiApiKey{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#aiModelsOutput .table-row{align-items:flex-start}
+#aiModelsOutput .row-detail{max-width:60%;white-space:pre-wrap;overflow-wrap:anywhere}
+#aiConfigOutput,#aiModelsOutput{margin-top:14px}
+#aiRemoveBackup{margin-left:auto}
+@media(max-width:760px){#aiModelsOutput .table-row{display:grid}#aiModelsOutput .row-detail{max-width:100%;text-align:left}#aiRemoveBackup{margin-left:0}}
