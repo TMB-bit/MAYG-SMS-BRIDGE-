@@ -93,6 +93,7 @@ function renderFreeModelOptions(){
  visibleFreeModels.forEach((x,i)=>select.add(new Option((x.selected?"★ MAIN ":x.feedback?"⚑ FEEDBACK " :"")+(x.tested?"✓ ":"○ ")+x.model+" • "+x.provider,i)));
  $("aiFreeModelCount").textContent=String(freeModels.length)+" modeli";
  $("aiChooseModel").disabled=!selectedModel()?.tested;
+ $("aiSetFeedbackModel").disabled=!selectedModel()?.tested;
 }
 async function loadFreeModels(){
  if(!isAdmin)return;
@@ -227,7 +228,7 @@ $("aiSaveProvider").addEventListener("click",saveAiProvider);
 $("aiRemoveBackup").addEventListener("click",removeBackupProvider);
 $("aiDiscoverModels").addEventListener("click",()=>loadFreeModels().catch(e=>{$("aiModelsOutput").textContent=e.message;notice(e.message,true);}));
 $("aiModelProviderFilter").addEventListener("change",renderFreeModelOptions);
-$("aiFreeModelSelect").addEventListener("change",()=>{$("aiChooseModel").disabled=!selectedModel()?.tested;});
+$("aiFreeModelSelect").addEventListener("change",()=>{$("aiChooseModel").disabled=!selectedModel()?.tested;$("aiSetFeedbackModel").disabled=!selectedModel()?.tested;});
 $("aiTestSelectedModel").addEventListener("click",testSelectedFreeModel);
 $("aiTestAllModels").addEventListener("click",testAllFreeModels);
 $("aiChooseModel").addEventListener("click",chooseFreeModel);
