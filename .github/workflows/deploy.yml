@@ -47,6 +47,7 @@ jobs:
           const fs=await import("node:fs");
           let toml=fs.readFileSync("wrangler.toml","utf8").replace("REPLACE_WITH_D1_DATABASE_ID",db.uuid);
           toml=toml.replace(/\n\[vars\][\s\S]*$/,"\n");
+          fs.appendFileSync("wrangler.toml", "\n[vars]\nALLOWED_ORIGIN = \"https://mayg-sms-bridge.pages.dev\"\n");
           fs.writeFileSync("wrangler.toml",toml);
           fs.appendFileSync(process.env.GITHUB_OUTPUT,`database_id=${db.uuid}\n`);
           console.log("D1 database ready:",db.name);
@@ -65,10 +66,6 @@ jobs:
           else
             echo "::warning::MAYG_ENROLLMENT_SECRET is not configured; device enrollment will remain unavailable."
           fi
-      - name: Allow the Pages site to call the Worker API
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: printf '%s' 'https://mayg-sms-bridge.pages.dev' | npx wrangler secret put ALLOWED_ORIGIN
       - name: Deploy Worker API
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
