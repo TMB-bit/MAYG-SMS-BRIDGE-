@@ -90,7 +90,7 @@ function renderFreeModelOptions(){
  visibleFreeModels=freeModels.filter(x=>filter==="all"||x.provider===filter);
  const select=$("aiFreeModelSelect");
  select.replaceChildren(new Option(visibleFreeModels.length?"-- Chagua modeli --":"Hakuna modeli zilizopatikana",""));
- visibleFreeModels.forEach((x,i)=>select.add(new Option((x.selected?"★ ":"")+(x.tested?"✓ ":"○ ")+x.model+" • "+x.provider,i)));
+ visibleFreeModels.forEach((x,i)=>select.add(new Option((x.selected?"★ MAIN ":x.feedback?"⚑ FEEDBACK " :"")+(x.tested?"✓ ":"○ ")+x.model+" • "+x.provider,i)));
  $("aiFreeModelCount").textContent=String(freeModels.length)+" modeli";
  $("aiChooseModel").disabled=!selectedModel()?.tested;
 }
@@ -196,14 +196,14 @@ async function testAllFreeModels(){
  }catch(e){output.textContent="Jaribio limesimama baada ya "+allResults.length+" modeli: "+e.message;notice(e.message,true);}
  finally{$("aiTestAllModels").disabled=false;}
 }
-async function chooseFreeModel(){
+async function chooseFreeModel(modelRole="primary"){
  const item=selectedModel(),output=$("aiModelsOutput");
  if(!item){notice("Chagua modeli kwanza.",true);return;}
  try{
-  const result=await runDeviceOperation("ai_model_select",{model:item.model,base:item.base},output,120000);
+  const result=await runDeviceOperation("ai_model_select",{model:item.model,base:item.base,role:modelRole},output,120000);
   const data=JSON.parse(result.result);
-  output.textContent="Modeli imechaguliwa: "+data.model+" • "+data.provider+". MAYG itaanza kuitumia kama chaguo la kwanza na itatumia fallback ikiwa itashindwa.";
-  freeModels.forEach(x=>x.selected=x.model===item.model&&x.base===item.base);
+  output.textContent=(modelRole==="primary"?"MODELI KUU imewekwa: ":"FEEDBACK / EMERGENCY imewekwa: ")+data.model+" • "+data.provider+". MAYG itajaribu modeli kuu kwanza, kisha feedback/emergency ikishindwa.";
+  freeModels.forEach(x=>{if(modelRole==="primary")x.selected=x.model===item.model&&x.base===item.base;else x.feedback=x.model===item.model&&x.base===item.base;});
   renderFreeModelOptions();notice("Modeli imechaguliwa.");
  }catch(e){output.textContent=e.message;notice(e.message,true);}
 }
@@ -231,6 +231,9 @@ $("aiFreeModelSelect").addEventListener("change",()=>{$("aiChooseModel").disable
 $("aiTestSelectedModel").addEventListener("click",testSelectedFreeModel);
 $("aiTestAllModels").addEventListener("click",testAllFreeModels);
 $("aiChooseModel").addEventListener("click",chooseFreeModel);
+$("aiSetFeedbackModel").addEventListener("click",()=>chooseFreeModel("feedback"));
+async function refreshAiHealth(){const out=$("aiHealthOutput");out.textContent="Inasoma afya ya AI…";try{const r=await runDeviceOperation("ai_health",{},out,120000);const d=JSON.parse(r.result);const rows=(d.performance||[]).map(x=>x.model+" — mafanikio "+x.successes+", makosa "+x.failures+", wastani "+x.avg_latency_ms+" ms");const recent=(d.recent||[]).slice(0,10).map(x=>(x.ok?"✓ ":"✕ ")+x.model+" • "+x.latency_ms+" ms"+(x.error?" • "+x.error:""));out.textContent="Maombi: "+d.total+" | Yamefanikiwa: "+d.successes+" | Yameshindwa: "+d.failures+"\\n\\nUTENDAJI\\n"+(rows.join("\\n")||"Bado hakuna data")+"\\n\\nMATUKIO YA HIVI KARIBUNI\\n"+(recent.join("\\n")||"Hakuna logs");}catch(e){out.textContent=e.message;notice(e.message,true);}}
+$("aiRefreshHealth").addEventListener("click",refreshAiHealth);
 
 $("refresh").addEventListener("click",refresh);$("deviceRefresh").addEventListener("click",refresh);
 $("messageSearch").addEventListener("input",renderEvents);$("messageFilter").addEventListener("change",renderEvents);$("activitySearch").addEventListener("input",renderEvents);$("conversationSearch").addEventListener("input",renderConversations);$("contactSearch").addEventListener("input",renderContacts);
