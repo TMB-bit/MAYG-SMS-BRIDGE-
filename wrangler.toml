@@ -8,7 +8,5 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "mayg-sms-bridge"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "112145a6-25cd-4256-a456-694a3bada41e"
 migrations_dir = "migrations"
-[vars]
-ALLOWED_ORIGIN = "https://YOUR-PAGES-DOMAIN.pages.dev"
