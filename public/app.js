@@ -45,6 +45,7 @@ async function runDeviceOperation(kind,payload,output,timeoutMs=120000){
 function renderProviderForm(){
  const slot=$("aiProviderSlot").value,info=aiConfigState[slot]||{};
  $("aiApiUrl").value=info.base_url||"";
+ $("aiProviderPreset").value=(info.base_url||"").includes("openrouter.ai")?"openrouter":"custom";
  $("aiApiKey").value="";
  $("aiApiKey").type="password";
  $("aiApiKeyStatus").textContent=info.has_key?"API key ipo: "+info.masked_key+" (imehifadhiwa kwenye Termux).":"Hakuna API key iliyowekwa kwa provider hii.";
@@ -205,6 +206,7 @@ $("commandChoice").addEventListener("change",e=>{const command=e.target.value;if
 $("aiTestForm").addEventListener("submit",e=>{e.preventDefault();runAiTest($("aiTestPrompt").value.trim());});
 
 $("aiProviderSlot").addEventListener("change",renderProviderForm);
+$("aiProviderPreset").addEventListener("change",()=>{if($("aiProviderPreset").value==="openrouter")$("aiApiUrl").value="https://openrouter.ai/api/v1";else $("aiApiUrl").focus();});
 $("aiRevealKey").addEventListener("click",revealAiKey);
 $("aiSaveProvider").addEventListener("click",saveAiProvider);
 $("aiRemoveBackup").addEventListener("click",removeBackupProvider);
