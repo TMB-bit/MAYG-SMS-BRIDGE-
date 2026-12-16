@@ -15,8 +15,9 @@
 <article class="panel" id="aiAdminPanel" data-admin-only hidden>
 <div class="panel-head"><div><h2>API Provider Settings</h2><p class="muted">Ongeza au badilisha provider kuu na akiba bila kuandika command.</p></div><span class="badge good">Admin</span></div>
 <div class="form-grid">
-<label>Provider<select id="aiProviderSlot"><option value="primary">Provider kuu</option><option value="backup">Provider akiba</option></select></label>
-<label>API Base URL<input id="aiApiUrl" type="url" placeholder="https://openrouter.ai/api/v1" autocomplete="off"></label>
+<label>Slot ya provider<select id="aiProviderSlot"><option value="primary">Provider kuu</option><option value="backup">Provider akiba</option></select></label>
+<label>Aina ya provider<select id="aiProviderPreset"><option value="openrouter">OpenRouter</option><option value="custom">Kampuni nyingine (OpenAI-compatible)</option></select></label>
+<label class="wide">API Base URL<input id="aiApiUrl" type="url" placeholder="https://openrouter.ai/api/v1" autocomplete="off"></label>
 <label class="wide">API Key<input id="aiApiKey" type="password" placeholder="Weka key mpya au bofya Onyesha key iliyohifadhiwa" autocomplete="new-password"><small id="aiApiKeyStatus" class="helper">API key huhifadhiwa kwenye Termux .env.</small></label>
 <div class="wide button-row"><button type="button" id="aiRevealKey" class="btn secondary">Onyesha key iliyohifadhiwa</button><button type="button" id="aiSaveProvider" class="btn primary">Hifadhi provider</button><button type="button" id="aiRemoveBackup" class="btn soft-danger">Ondoa provider akiba</button></div>
 </div>
