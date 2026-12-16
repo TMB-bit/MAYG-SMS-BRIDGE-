@@ -1,4 +1,5 @@
 "use strict";
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 const API_BASE="https://mayg-sms-bridge.mwiseco2025.workers.dev";
 const $=id=>document.getElementById(id);let token=localStorage.getItem("mayg_session")||"",role="viewer";
 async function api(path,opts={}){const h={"Content-Type":"application/json",...(opts.headers||{})};if(token)h.Authorization="Bearer "+token;const r=await fetch(API_BASE+path,{...opts,headers:h});const d=await r.json().catch(()=>({error:"Jibu la server halisomeki."}));if(!r.ok)throw new Error(d.error||"Ombi limeshindwa.");return d;}
