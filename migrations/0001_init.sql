@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS devices(id TEXT PRIMARY KEY,token_hash TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,last_seen INTEGER,bot_active INTEGER NOT NULL DEFAULT 0,owner_verified INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,token_hash TEXT NOT NULL UNIQUE,label TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('manager','viewer')),active INTEGER NOT NULL DEFAULT 1,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL,role TEXT NOT NULL,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id));
+CREATE TABLE IF NOT EXISTS commands(id TEXT PRIMARY KEY,kind TEXT NOT NULL,payload TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'queued',created_by TEXT NOT NULL,created_at INTEGER NOT NULL,sent_at INTEGER,completed_at INTEGER,result TEXT);
+CREATE INDEX IF NOT EXISTS idx_commands_queue ON commands(status,created_at);
+CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT,device_id TEXT NOT NULL,event_type TEXT NOT NULL,number TEXT NOT NULL,body TEXT NOT NULL,event_at INTEGER NOT NULL,source TEXT NOT NULL DEFAULT '',sensitive INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_events_time ON events(event_at);
+CREATE INDEX IF NOT EXISTS idx_events_number ON events(number,event_at);
