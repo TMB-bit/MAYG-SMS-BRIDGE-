@@ -64,7 +64,9 @@ async function loadAiAdminData(){
 }
 let visibleFreeModels=[];
 function selectedModel(){
- const index=Number($("aiFreeModelSelect").value);
+ const value=$("aiFreeModelSelect").value;
+ if(value==="")return null;
+ const index=Number(value);
  return Number.isInteger(index)?visibleFreeModels[index]||null:null;
 }
 function renderFreeModelOptions(){
@@ -72,8 +74,9 @@ function renderFreeModelOptions(){
  visibleFreeModels=freeModels.filter(x=>filter==="all"||x.provider===filter);
  const select=$("aiFreeModelSelect");
  select.replaceChildren(new Option(visibleFreeModels.length?"-- Chagua modeli --":"Hakuna modeli zilizopatikana",""));
- visibleFreeModels.forEach((x,i)=>select.add(new Option((x.selected?"✓ ":"")+x.model+" • "+x.provider,i)));
+ visibleFreeModels.forEach((x,i)=>select.add(new Option((x.selected?"★ ":"")+(x.tested?"✓ ":"○ ")+x.model+" • "+x.provider,i)));
  $("aiFreeModelCount").textContent=String(freeModels.length)+" modeli";
+ $("aiChooseModel").disabled=!selectedModel()?.tested;
 }
 async function loadFreeModels(){
  if(!isAdmin)return;
@@ -138,6 +141,7 @@ async function testSelectedFreeModel(){
  try{
   const result=await runDeviceOperation("ai_model_test",{model:item.model,base:item.base,prompt},output,150000);
   const data=JSON.parse(result.result);
+  item.tested=true;renderFreeModelOptions();
   output.textContent="IMEPITA • "+data.model+" • "+data.provider+"\n\n"+data.answer;
  }catch(e){output.textContent="IMESHINDWA • "+e.message;notice(e.message,true);}
 }
@@ -155,6 +159,8 @@ async function testAllFreeModels(){
    const line=el("div","table-row"),main=el("div","row-main"),name=el("b","",(row.ok?"✓ ":"✕ ")+row.model),meta=el("small","",row.provider),detail=el("div","row-detail",row.ok?row.answer:(row.error||"Imeshindwa"));
    main.append(name,meta);line.append(main,detail);list.append(line);
   }
+  (data.results||[]).forEach(row=>{const item=freeModels.find(x=>x.model===row.model&&x.base===row.base);if(item)item.tested=!!row.ok;});
+  renderFreeModelOptions();
   output.replaceChildren(heading,list);
  }catch(e){output.textContent="Jaribio la modeli zote limeshindwa: "+e.message;notice(e.message,true);}
  finally{$("aiTestAllModels").disabled=false;}
@@ -189,6 +195,7 @@ $("aiSaveProvider").addEventListener("click",saveAiProvider);
 $("aiRemoveBackup").addEventListener("click",removeBackupProvider);
 $("aiDiscoverModels").addEventListener("click",()=>loadFreeModels().catch(e=>{$("aiModelsOutput").textContent=e.message;notice(e.message,true);}));
 $("aiModelProviderFilter").addEventListener("change",renderFreeModelOptions);
+$("aiFreeModelSelect").addEventListener("change",()=>{$("aiChooseModel").disabled=!selectedModel()?.tested;});
 $("aiTestSelectedModel").addEventListener("click",testSelectedFreeModel);
 $("aiTestAllModels").addEventListener("click",testAllFreeModels);
 $("aiChooseModel").addEventListener("click",chooseFreeModel);
