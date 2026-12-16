@@ -85,6 +85,12 @@ function selectedModel(){
  const index=Number(value);
  return Number.isInteger(index)?visibleFreeModels[index]||null:null;
 }
+function renderFreeModelRoles(){
+ const main=freeModels.find(x=>x.selected);
+ const backup=freeModels.find(x=>x.feedback);
+ $("aiPrimaryModelStatus").textContent=main?main.model+" • Provider: "+main.provider:"HAIJAWEKWA — chagua modeli iliyojaribiwa kisha bonyeza WEKA KUWA MAIN.";
+ $("aiFeedbackModelStatus").textContent=backup?backup.model+" • Provider: "+backup.provider:"HAIJAWEKWA — chagua modeli tofauti iliyojaribiwa kisha bonyeza WEKA KUWA FEEDBACK / EMERGENCY.";
+}
 function renderFreeModelOptions(){
  const filter=$("aiModelProviderFilter").value;
  visibleFreeModels=freeModels.filter(x=>filter==="all"||x.provider===filter);
@@ -92,6 +98,7 @@ function renderFreeModelOptions(){
  select.replaceChildren(new Option(visibleFreeModels.length?"-- Chagua modeli --":"Hakuna modeli zilizopatikana",""));
  visibleFreeModels.forEach((x,i)=>select.add(new Option((x.selected?"★ MAIN ":x.feedback?"⚑ FEEDBACK " :"")+(x.tested?"✓ ":"○ ")+x.model+" • "+x.provider,i)));
  $("aiFreeModelCount").textContent=String(freeModels.length)+" modeli";
+ renderFreeModelRoles();
  $("aiChooseModel").disabled=!selectedModel()?.tested;
  $("aiSetFeedbackModel").disabled=!selectedModel()?.tested;
 }
@@ -204,7 +211,7 @@ async function chooseFreeModel(modelRole="primary"){
   const result=await runDeviceOperation("ai_model_select",{model:item.model,base:item.base,role:modelRole},output,120000);
   const data=JSON.parse(result.result);
   output.textContent=(modelRole==="primary"?"MODELI KUU imewekwa: ":"FEEDBACK / EMERGENCY imewekwa: ")+data.model+" • "+data.provider+". MAYG itajaribu modeli kuu kwanza, kisha feedback/emergency ikishindwa.";
-  freeModels.forEach(x=>{if(modelRole==="primary")x.selected=x.model===item.model&&x.base===item.base;else x.feedback=x.model===item.model&&x.base===item.base;});
+  freeModels.forEach(x=>{if(modelRole==="primary"){x.selected=x.model===item.model&&x.base===item.base;if(x.selected)x.feedback=false;}else{x.feedback=x.model===item.model&&x.base===item.base;}});
   renderFreeModelOptions();notice("Modeli imechaguliwa.");
  }catch(e){output.textContent=e.message;notice(e.message,true);}
 }
