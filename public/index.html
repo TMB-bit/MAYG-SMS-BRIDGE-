@@ -13,7 +13,32 @@
 <section class="page" id="page-conversations"><div class="page-heading"><div><p class="eyebrow">MESSAGING</p><h1>Conversations</h1><p class="muted">Muhtasari wa mawasiliano kwa kila namba inayoonekana kwenye matukio.</p></div></div><article class="panel"><input id="conversationSearch" class="search full" placeholder="Tafuta mazungumzo kwa namba…"><div id="conversationList" class="conversation-list"><div class="empty">Hakuna mazungumzo yaliyosawazishwa.</div></div></article><article class="panel"><h2>Udhibiti wa mazungumzo</h2><div><label for="conversationNumber">Namba ya simu</label><div class="button-row"><input id="conversationNumber" placeholder="+2557XXXXXXXX" inputmode="tel"><button type="button" id="pickConversationContact" class="btn secondary">Chagua Contact</button></div><p class="helper">Unaweza kuchagua Contact au kuandika namba mwenyewe.</p></div><div class="button-row"><button class="btn primary" data-contact-command="delegate">Kabidhi kwa AI</button><button class="btn secondary" data-contact-command="stop_contact">Rudisha kwa mmiliki</button><button class="btn soft-danger" data-contact-command="close_session">Funga session</button></div></article></section>
 <section class="page" id="page-ai"><div class="page-heading"><div><p class="eyebrow">INTELLIGENCE</p><h1>AI Assistant</h1><p class="muted">Udhibiti wa huduma ya AI kupitia MAYG-ASSISTANCE.</p></div><span id="aiBadge" class="badge neutral">Unknown</span></div><div class="stat-grid two"><article class="stat-card"><span>Hali ya AI</span><strong id="aiStatus">Haijulikani</strong><small>Hali ya mwisho kutoka kifaa</small></article><article class="stat-card"><span>Device connection</span><strong id="aiDevice">Unknown</strong><small>Heartbeat ya Bridge</small></article></div><article class="panel"><h2>Udhibiti wa AI</h2><p class="muted">Washa au simamisha majibu ya AI. Amri itatekelezwa simu itakapochukua foleni.</p><div class="button-row"><button class="btn primary" data-command="start">▶ Washa AI</button><button class="btn soft-danger" data-command="stop">■ Simamisha AI</button><button class="btn secondary" data-command="sync">Jaribu sync</button></div><div class="notice-box">API Provider na Free Models husimamiwa na Admin kwenye sehemu zilizo hapa chini. Akaunti zisizo Admin haziwezi kuona au kubadilisha API settings.</div></article>
 <article class="panel" id="aiAdminPanel" data-admin-only hidden>
-<div class="panel-head"><div><h2>API Provider Settings</h2><p class="muted">Ongeza au badilisha provider kuu na akiba bila kuandika command.</p></div><span class="badge good">Admin</span></div>
+<div class="panel-head"><div><h2>Wasimamizi wa API Providers</h2><p class="muted">Ongeza kampuni moja kwa wakati, gundua modeli zake, kisha jaribu zile zilizothibitishwa kuwa bure.</p></div><span class="badge good">Admin</span></div>
+<div class="notice-box">API key inatumwa kwa njia iliyosimbwa kupitia Bridge na kuhifadhiwa kwenye Termux. MAYG haitachagua wala kujaribu modeli yenye bei isiyothibitishwa kuwa sifuri kwa input na output.</div>
+<div class="form-grid">
+<div class="wide"><strong>HATUA YA 1 — WEKA PROVIDER</strong><p class="helper">Chagua kampuni kisha weka API key yake. Cloudflare pia inahitaji Account ID.</p></div>
+<label>Provider<select id="aiProviderType"><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="gemini">Google Gemini</option><option value="cloudflare">Cloudflare Workers AI</option><option value="sambanova">SambaNova</option><option value="cohere">Cohere</option></select></label>
+<label>API Base URL<input id="aiProviderBaseUrl" type="url" autocomplete="off" placeholder="Itajazwa kulingana na provider"></label>
+<label class="wide">API Key<input id="aiProviderApiKey" type="password" autocomplete="new-password" placeholder="Weka API key hapa"></label>
+<label class="wide" id="aiProviderAccountWrap" hidden>Cloudflare Account ID<input id="aiProviderAccountId" autocomplete="off" placeholder="Cloudflare Account ID"></label>
+<div class="wide button-row"><button type="button" id="aiProviderSave" class="btn primary">Hifadhi Provider</button><button type="button" id="aiProviderRefresh" class="btn secondary">Sasisha orodha ya providers</button></div>
+<div class="wide" id="aiProviderSaveOutput" class="command-output">Chagua provider na weka taarifa zake.</div>
+<div class="wide"><strong>PROVIDERS ZILIZOSANIDIWA</strong><div id="aiProviderStatusList" class="table-list"><div class="empty">Bado hakuna taarifa za providers.</div></div></div>
+<div class="wide"><strong>HATUA YA 2 — GUNDUA MODELI ZA PROVIDER</strong><p class="helper">Utafutaji huu unahusu provider mmoja tu. Modeli zisizoonyesha bei ya sifuri zitaorodheshwa kama hazijathibitishwa.</p></div>
+<label>Provider ya kutafuta<select id="aiCatalogProvider"><option value="openrouter">OpenRouter</option><option value="groq">Groq</option><option value="gemini">Google Gemini</option><option value="cloudflare">Cloudflare Workers AI</option><option value="sambanova">SambaNova</option><option value="cohere">Cohere</option></select></label>
+<div class="wide"><button type="button" id="aiProviderDiscover" class="btn secondary">Gundua modeli za provider huyu</button></div>
+<div class="wide" id="aiProviderCatalogOutput" class="command-output">Orodha ya modeli itaonekana hapa.</div>
+</div>
+<div hidden>
+<div class="form-grid">
+<label>Slot ya provider<select id="aiProviderSlot"><option value="primary">Provider kuu</option><option value="backup">Provider akiba</option></select></label>
+<label>Aina ya provider<select id="aiProviderPreset"><option value="openrouter">OpenRouter</option><option value="custom">Kampuni nyingine (OpenAI-compatible)</option></select></label>
+<label class="wide">API Base URL<input id="aiApiUrl" type="url" placeholder="https://openrouter.ai/api/v1" autocomplete="off"></label>
+<label class="wide">API Key<input id="aiApiKey" type="password" placeholder="Legacy API key" autocomplete="new-password"><small id="aiApiKeyStatus" class="helper">Legacy provider settings.</small></label>
+<div class="wide button-row"><button type="button" id="aiRevealKey" class="btn secondary">Onyesha key iliyohifadhiwa</button><button type="button" id="aiSaveProvider" class="btn primary">Hifadhi provider</button><button type="button" id="aiRemoveBackup" class="btn soft-danger">Ondoa provider akiba</button></div>
+</div>
+</div>
+<div id="aiConfigOutput" class="command-output">Inasubiri taarifa za provider.</div><p class="muted">Ongeza au badilisha provider kuu na akiba bila kuandika command.</p></div><span class="badge good">Admin</span></div>
 <div class="form-grid">
 <label>Slot ya provider<select id="aiProviderSlot"><option value="primary">Provider kuu</option><option value="backup">Provider akiba</option></select></label>
 <label>Aina ya provider<select id="aiProviderPreset"><option value="openrouter">OpenRouter</option><option value="custom">Kampuni nyingine (OpenAI-compatible)</option></select></label>
@@ -31,7 +56,7 @@
 <div class="wide"><strong>MODELI ZA AKIBA (AUTOMATIC FEEDBACK)</strong><p id="aiFeedbackModelStatus" class="command-output">Modeli zote nyingine za bure zitatumika modeli kuu ikifeli.</p></div>
 </section>
 <div class="form-grid">
-<label>Chuja provider<select id="aiModelProviderFilter"><option value="all">Provider zote</option><option value="primary">Provider kuu</option><option value="backup">Provider akiba</option></select></label>
+<label>Chuja provider<select id="aiModelProviderFilter"><option value="all">Provider zote</option><option value="OpenRouter">OpenRouter</option><option value="Groq">Groq</option><option value="Google Gemini">Google Gemini</option><option value="Cloudflare Workers AI">Cloudflare Workers AI</option><option value="SambaNova">SambaNova</option><option value="Cohere">Cohere</option></select></label>
 <label>Chagua modeli<select id="aiFreeModelSelect"><option value="">Gundua modeli kwanza</option></select></label>
 <div class="wide button-row"><button type="button" id="aiDiscoverModels" class="btn secondary">↻ Gundua modeli za bure</button><button type="button" id="aiTestSelectedModel" class="btn primary">Jaribu modeli hii</button><button type="button" id="aiTestAllModels" class="btn secondary">Jaribu zote</button><button type="button" id="aiChooseModel" class="btn primary">WEKA KUWA MODELI KUU</button></div>
 </div>
