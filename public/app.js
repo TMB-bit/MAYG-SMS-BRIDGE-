@@ -249,6 +249,7 @@ function renderProviderWizard(){
  const id=$("aiProviderType").value,profile=aiProviders.find(x=>x.id===id);
  $("aiProviderBaseUrl").value=profile?.configured?profile.base_url:providerDefaults(id);
  $("aiProviderAccountWrap").hidden=id!=="cloudflare";
+ if(aiRevealTimer){clearTimeout(aiRevealTimer);aiRevealTimer=null;}
  $("aiProviderApiKey").value="";
  $("aiProviderApiKey").type="password";
  $("aiProviderSave").textContent=profile?.configured?"Sasisha Provider":"Hifadhi Provider";
