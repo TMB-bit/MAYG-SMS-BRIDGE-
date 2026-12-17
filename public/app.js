@@ -87,20 +87,22 @@ function selectedModel(){
 }
 function renderFreeModelRoles(){
  const main=freeModels.find(x=>x.selected);
- const backup=freeModels.find(x=>x.feedback);
- $("aiPrimaryModelStatus").textContent=main?main.model+" • Provider: "+main.provider:"HAIJAWEKWA — chagua modeli iliyojaribiwa kisha bonyeza WEKA KUWA MAIN.";
- $("aiFeedbackModelStatus").textContent=backup?backup.model+" • Provider: "+backup.provider:"HAIJAWEKWA — chagua modeli tofauti iliyojaribiwa kisha bonyeza WEKA KUWA FEEDBACK / EMERGENCY.";
+ const fallback=freeModels.filter(x=>!x.selected);
+ const tested=fallback.filter(x=>x.tested).length;
+ $("aiPrimaryModelStatus").textContent=main?main.model+" • Provider: "+main.provider:"HAIJAWEKWA — chagua modeli moja iliyojaribiwa kisha bonyeza WEKA KUWA MODELI KUU.";
+ $("aiFeedbackModelStatus").textContent=fallback.length
+  ? fallback.length+" modeli nyingine zitatumika moja baada ya nyingine modeli kuu ikifeli. "+tested+" zimefaulu majaribio; nyingine zitajaribiwa wakati wa fallback."
+  : "Hakuna modeli nyingine ya akiba iliyopatikana kwa sasa.";
 }
 function renderFreeModelOptions(){
  const filter=$("aiModelProviderFilter").value;
  visibleFreeModels=freeModels.filter(x=>filter==="all"||x.provider===filter);
  const select=$("aiFreeModelSelect");
  select.replaceChildren(new Option(visibleFreeModels.length?"-- Chagua modeli --":"Hakuna modeli zilizopatikana",""));
- visibleFreeModels.forEach((x,i)=>select.add(new Option((x.selected?"★ MAIN ":x.feedback?"⚑ FEEDBACK " :"")+(x.tested?"✓ ":"○ ")+x.model+" • "+x.provider,i)));
+ visibleFreeModels.forEach((x,i)=>select.add(new Option((x.selected?"★ MODELI KUU ":x.tested?"✓ AKIBA ILIYOJARIBIWA ":"↻ AKIBA YA KUPIMA ")+x.model+" • "+x.provider,i)));
  $("aiFreeModelCount").textContent=String(freeModels.length)+" modeli";
  renderFreeModelRoles();
  $("aiChooseModel").disabled=!selectedModel()?.tested;
- $("aiSetFeedbackModel").disabled=!selectedModel()?.tested;
 }
 async function loadFreeModels(){
  if(!isAdmin)return;
@@ -204,15 +206,16 @@ async function testAllFreeModels(){
  }catch(e){output.textContent="Jaribio limesimama baada ya "+allResults.length+" modeli: "+e.message;notice(e.message,true);}
  finally{$("aiTestAllModels").disabled=false;}
 }
-async function chooseFreeModel(modelRole="primary"){
+async function chooseFreeModel(){
  const item=selectedModel(),output=$("aiModelsOutput");
  if(!item){notice("Chagua modeli kwanza.",true);return;}
+ if(!item.tested){notice("Jaribu modeli hii kwanza kabla ya kuiweka kuwa kuu.",true);return;}
  try{
-  const result=await runDeviceOperation("ai_model_select",{model:item.model,base:item.base,role:modelRole},output,120000);
+  const result=await runDeviceOperation("ai_model_select",{model:item.model,base:item.base,role:"primary"},output,120000);
   const data=JSON.parse(result.result);
-  output.textContent=(modelRole==="primary"?"MODELI KUU imewekwa: ":"FEEDBACK / EMERGENCY imewekwa: ")+data.model+" • "+data.provider+". MAYG itajaribu modeli kuu kwanza, kisha feedback/emergency ikishindwa.";
-  freeModels.forEach(x=>{if(modelRole==="primary"){x.selected=x.model===item.model&&x.base===item.base;if(x.selected)x.feedback=false;}else{x.feedback=x.model===item.model&&x.base===item.base;}});
-  renderFreeModelOptions();notice("Modeli imechaguliwa.");
+  output.textContent="MODELI KUU imewekwa: "+data.model+" • "+data.provider+". Modeli nyingine zote za bure sasa ni akiba ya kiotomatiki; MAYG itazijaribu moja baada ya nyingine modeli kuu ikifeli.";
+  freeModels.forEach(x=>{x.selected=x.model===item.model&&x.base===item.base;});
+  renderFreeModelOptions();notice("Modeli kuu imechaguliwa; modeli nyingine zimewekwa kwenye fallback ya kiotomatiki.");
  }catch(e){output.textContent=e.message;notice(e.message,true);}
 }
 
