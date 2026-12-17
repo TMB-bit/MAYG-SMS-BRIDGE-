@@ -32,3 +32,6 @@
 .provider-step-status .command-output{min-height:48px}
 .provider-configured>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .provider-configured .table-list{margin-top:8px}
+
+/* Reliable mobile sidebar visibility and touch interaction */
+@media(max-width:760px){body.menu-open{overflow:hidden}body.menu-open .sidebar{transform:translateX(0)!important;visibility:visible;pointer-events:auto}body.menu-open .mobile-overlay{display:block!important;opacity:1;pointer-events:auto}#menuToggle{position:relative;z-index:30;touch-action:manipulation}.sidebar{will-change:transform}}
