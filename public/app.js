@@ -238,6 +238,9 @@ function renderProviderWizard(){
  const id=$("aiProviderType").value,profile=aiProviders.find(x=>x.id===id);
  $("aiProviderBaseUrl").value=providerDefaults(id);
  $("aiProviderAccountWrap").hidden=id!=="cloudflare";
+ const freeTierSupported=["groq","gemini","cloudflare","cohere"].includes(id);
+ $("aiProviderFreeTierWrap").hidden=!freeTierSupported;
+ $("aiProviderFreeTier").checked=!!profile?.free_tier_enabled;
  if(aiRevealTimer){clearTimeout(aiRevealTimer);aiRevealTimer=null;}
  $("aiProviderApiKey").value="";
  $("aiProviderApiKey").type="password";
@@ -258,14 +261,14 @@ async function refreshProviders(){
 async function saveProviderWizard(){
  if(!isAdmin)return;
  const provider=$("aiProviderType").value,api_key=$("aiProviderApiKey").value.trim();
- const base_url=providerDefaults(provider),account_id=$("aiProviderAccountId").value.trim();
+ const base_url=providerDefaults(provider),account_id=$("aiProviderAccountId").value.trim(),free_tier=$("aiProviderFreeTier").checked;
  const out=$("aiProviderSaveOutput");
  if(!api_key){notice("Weka API key ya provider uliyochagua.",true);return;}
  if(provider==="cloudflare"&&!account_id){notice("Cloudflare Account ID inahitajika.",true);return;}
  $("aiProviderSave").disabled=true;
  out.textContent="Inahifadhi provider kupitia Bridge kwenda Termux…";
  try{
-  const result=await runDeviceOperation("ai_provider_save",{provider,api_key,base_url,account_id},out,150000);
+  const result=await runDeviceOperation("ai_provider_save",{provider,api_key,base_url,account_id,free_tier},out,150000);
   const data=JSON.parse(result.result);
   $("aiProviderApiKey").value="";
   await refreshProviders();
