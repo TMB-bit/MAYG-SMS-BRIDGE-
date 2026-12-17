@@ -272,6 +272,24 @@ async function refreshProviders(){
  renderProviderStatus();
  renderProviderWizard();
 }
+async function validateSavedProviderOnly(){
+ if(!isAdmin)return;
+ const provider=$("aiProviderType").value,profile=aiProviders.find(x=>x.id===provider);
+ const out=$("aiProviderSaveOutput");
+ if(!profile?.configured){out.textContent="Provider hii haina API key iliyohifadhiwa. Weka key kwanza kupitia Thibitisha na Hifadhi.";notice("API key iliyohifadhiwa haipo.",true);return;}
+ const account_id=$("aiProviderAccountId").value.trim();
+ if(provider==="cloudflare"&&!account_id&&!profile.has_account_id){out.textContent="Cloudflare Account ID haipo. Weka Account ID kisha ujaribu tena.";notice("Cloudflare Account ID inahitajika.",true);return;}
+ const button=$("aiProviderValidateOnly");button.disabled=true;
+ out.textContent="Inajaribu API key iliyohifadhiwa kwa ombi la kusoma modeli tu. Hakuna prompt, SMS, au mabadiliko ya key.";
+ try{
+  const check=await runDeviceOperation("ai_provider_validate",{provider,api_key:"",base_url:providerDefaults(provider),account_id,free_tier:!!profile.free_tier_enabled},out,150000);
+  const verified=JSON.parse(check.result);
+  if(verified.valid!==true)throw new Error("Provider hakuthibitisha API key.");
+  out.textContent="IMEPITA — "+verified.label+": API key imekubaliwa. Modeli kwenye katalogi: "+verified.available+". Modeli za bure zilizothibitishwa: "+verified.free_verified+". Key haijabadilishwa wala kuhifadhiwa upya.";
+  notice(provider+" API key imethibitishwa.",false);
+ }catch(e){out.textContent="IMESHINDWA — "+e.message;notice(e.message,true);}
+ finally{button.disabled=false;}
+}
 async function saveProviderWizard(){
  if(!isAdmin)return;
  const provider=$("aiProviderType").value,api_key=$("aiProviderApiKey").value.trim();
@@ -458,7 +476,7 @@ $("aiTestForm").addEventListener("submit",e=>{e.preventDefault();runAiTest($("ai
 $("aiProviderType").addEventListener("change",renderProviderWizard);
 $("aiProviderNext").addEventListener("click",goProviderCredentials);
 $("aiProviderBack").addEventListener("click",backProviderSelection);
-$("aiProviderSave").addEventListener("click",saveProviderWizard);
+$("aiProviderSave").addEventListener("click",saveProviderWizard);\n$("aiProviderValidateOnly").addEventListener("click",validateSavedProviderOnly);
 $("aiProviderReveal").addEventListener("click",revealProviderKey);
 $("aiProviderRefresh").addEventListener("click",()=>refreshProviders().catch(e=>notice(e.message,true)));
 $("aiProviderDiscover").addEventListener("click",discoverProviderCatalog);
