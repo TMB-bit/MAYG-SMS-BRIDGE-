@@ -225,15 +225,37 @@ function renderProviderStatus(){
  const root=$("aiProviderStatusList");
  if(!aiProviders.length){empty(root,"Hakuna provider iliyosajiliwa bado.");return;}
  const rows=aiProviders.map(item=>{
-  const row=el("div","table-row"),main=el("div","row-main");
+  const row=el("div","table-row"),main=el("div","row-main"),actions=el("div","button-row");
   main.append(el("b","",item.label+" • "+(item.configured?"Imesanidiwa":"Haijawekwa")));
   main.append(el("small","",item.masked_key?"API key: "+item.masked_key:"API key haipo"));
   main.append(el("small","",item.base_url||""));
-   if(item.free_tier_enabled)main.append(el("small","", "Free-tier mode imewashwa"));
+  if(item.free_tier_enabled)main.append(el("small","", "Free-tier mode imewashwa"));
   row.append(main,el("span","badge "+(item.configured?"good":"neutral"),item.configured?"Ready":"Missing"));
+  if(item.configured){
+   const del=el("button","btn soft-danger","Futa");
+   del.type="button";del.addEventListener("click",()=>deleteProvider(item.id,item.label,del));
+   actions.append(del);row.append(actions);
+  }
   return row;
  });
  root.replaceChildren(...rows);
+}
+async function deleteProvider(provider,label,button){
+ if(!isAdmin)return;
+ if(!window.confirm("Una uhakika unataka kufuta API key na mipangilio ya "+label+"? Providers wengine hawataguswa."))return;
+ const output=$("aiProviderSaveOutput");
+ button.disabled=true;output.textContent="Inatuma ombi la kufuta "+label+" kupitia Bridge kwenda Termux…";
+ try{
+  const queued=await sendCommand("ai_provider_delete",{provider});
+  const done=await waitCommand(queued.id,output,120000);
+  if(!done||done.status!=="done")throw new Error(done?.result||"Termux haijathibitisha kufutwa kwa provider.");
+  const result=JSON.parse(done.result);
+  if(result.deleted!==true)throw new Error("Termux haikuthibitisha kufutwa kwa key.");
+  await refreshProviders();
+  output.textContent=label+" imefutwa kwenye Termux. API key na mipangilio yake vimeondolewa; providers wengine wameachwa salama.";
+  notice(label+" imefutwa kikamilifu.");
+ }catch(e){output.textContent="IMESHINDWA — "+e.message;notice(e.message,true);}
+ finally{button.disabled=false;}
 }
 function renderProviderWizard(){
  const id=$("aiProviderType").value,profile=aiProviders.find(x=>x.id===id);
