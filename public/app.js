@@ -270,6 +270,11 @@ async function saveProviderWizard(){
  $("aiProviderSave").disabled=true;
  out.textContent="Inahifadhi provider kupitia Bridge kwenda Termux…";
  try{
+  out.textContent="Inathibitisha API key na endpoint ya provider…";
+  const check=await runDeviceOperation("ai_provider_validate",{provider,api_key,base_url,account_id,free_tier},out,150000);
+  const verified=JSON.parse(check.result);
+  if(verified.valid!==true)throw new Error("API key haijathibitishwa na provider.");
+  out.textContent="API key imethibitishwa. Inahifadhi provider kwenye Termux…";
   const result=await runDeviceOperation("ai_provider_save",{provider,api_key,base_url,account_id,free_tier},out,150000);
   const data=JSON.parse(result.result);
   $("aiProviderApiKey").value="";
@@ -279,7 +284,7 @@ async function saveProviderWizard(){
   await loadFreeModels();
   out.textContent="Provider imehifadhiwa ndani ya Termux. Hakuna API key iliyoachwa kwenye ukurasa huu.";
   notice(data.saved?"Provider imehifadhiwa.":"Provider haikuhifadhiwa.",!data.saved);
- }catch(e){out.textContent=e.message;notice(e.message,true);}
+ }catch(e){$("aiProviderApiKey").value="";$("aiProviderApiKey").type="password";out.textContent=e.message;notice(e.message,true);}
  finally{$("aiProviderSave").disabled=false;}
 }
 async function revealProviderKey(){
