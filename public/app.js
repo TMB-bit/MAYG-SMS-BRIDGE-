@@ -238,11 +238,10 @@ $("aiSaveProvider").addEventListener("click",saveAiProvider);
 $("aiRemoveBackup").addEventListener("click",removeBackupProvider);
 $("aiDiscoverModels").addEventListener("click",()=>loadFreeModels().catch(e=>{$("aiModelsOutput").textContent=e.message;notice(e.message,true);}));
 $("aiModelProviderFilter").addEventListener("change",renderFreeModelOptions);
-$("aiFreeModelSelect").addEventListener("change",()=>{$("aiChooseModel").disabled=!selectedModel()?.tested;$("aiSetFeedbackModel").disabled=!selectedModel()?.tested;});
+$("aiFreeModelSelect").addEventListener("change",()=>{$("aiChooseModel").disabled=!selectedModel()?.tested;});
 $("aiTestSelectedModel").addEventListener("click",testSelectedFreeModel);
 $("aiTestAllModels").addEventListener("click",testAllFreeModels);
 $("aiChooseModel").addEventListener("click",chooseFreeModel);
-$("aiSetFeedbackModel").addEventListener("click",()=>chooseFreeModel("feedback"));
 async function refreshAiHealth(){const out=$("aiHealthOutput");out.textContent="Inasoma afya ya AI…";try{const r=await runDeviceOperation("ai_health",{},out,120000);const d=JSON.parse(r.result);const rows=(d.performance||[]).map(x=>x.model+" — mafanikio "+x.successes+", makosa "+x.failures+", wastani "+x.avg_latency_ms+" ms");const recent=(d.recent||[]).slice(0,10).map(x=>(x.ok?"✓ ":"✕ ")+x.model+" • "+x.latency_ms+" ms"+(x.error?" • "+x.error:""));out.textContent="Maombi: "+d.total+" | Yamefanikiwa: "+d.successes+" | Yameshindwa: "+d.failures+"\\n\\nUTENDAJI\\n"+(rows.join("\\n")||"Bado hakuna data")+"\\n\\nMATUKIO YA HIVI KARIBUNI\\n"+(recent.join("\\n")||"Hakuna logs");}catch(e){out.textContent=e.message;notice(e.message,true);}}
 $("aiRefreshHealth").addEventListener("click",refreshAiHealth);
 
