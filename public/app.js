@@ -403,7 +403,7 @@ async function removeBackupProvider(){
  }catch(e){output.textContent=e.message;notice(e.message,true);}
 }
 async function testSelectedFreeModel(){
- const item=selectedModel(),prompt=$("aiTestPrompt").value.trim(),output=$("aiModelsOutput");
+ const item=selectedModel(),prompt=($("aiModelPrompt").value.trim()||$("aiTestPrompt").value.trim()),output=$("aiModelsOutput");
  if(!item){notice("Chagua modeli kwanza.",true);return;}
  if(!prompt){notice("Andika swali kwenye AI Playground kwanza.",true);return;}
  output.textContent="Inajaribu "+item.model+"…";
@@ -415,7 +415,7 @@ async function testSelectedFreeModel(){
  }catch(e){output.textContent="IMESHINDWA • "+e.message;notice(e.message,true);}
 }
 async function testAllFreeModels(){
- const prompt=$("aiTestPrompt").value.trim(),output=$("aiModelsOutput");
+ const prompt=($("aiModelPrompt").value.trim()||$("aiTestPrompt").value.trim()),output=$("aiModelsOutput");
  if(!prompt){notice("Andika swali kwenye AI Playground kwanza.",true);return;}
  if(!freeModels.length){notice("Gundua modeli za bure kwanza.",true);return;}
  $("aiTestAllModels").disabled=true;
