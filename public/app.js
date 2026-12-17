@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 const API_BASE="https://mayg-sms-bridge.mwiseco2025.workers.dev";
-const $=id=>document.getElementById(id);let token=localStorage.getItem("mayg_session")||"",role="viewer",profile=null,events=[],commands=[],dashboard=null,isAdmin=false,aiConfigState={},aiProviders=[],freeModels=[],aiAdminLoaded=false,aiRevealTimer=null;
+const $=id=>document.getElementById(id);let token=localStorage.getItem("mayg_session")||"",role="viewer",profile=null,events=[],commands=[],dashboard=null,isAdmin=false,aiProviders=[],freeModels=[],aiAdminLoaded=false,aiRevealTimer=null;
 function notice(message,error=false){const n=$("notice");n.textContent=message;n.classList.add("show");n.style.borderLeft=error?"3px solid #e36a78":"3px solid var(--accent)";clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.classList.remove("show"),3600);}
 async function api(path,opts={}){const headers={"Content-Type":"application/json",...(opts.headers||{})};if(token)headers.Authorization="Bearer "+token;const r=await fetch(API_BASE+path,{...opts,headers});const data=await r.json().catch(()=>({error:"Jibu la server halisomeki."}));if(!r.ok)throw new Error(data.error||"Ombi limeshindwa.");return data;}
 function fmt(t){return t?new Date(Number(t)*1000).toLocaleString():"—";}
@@ -25,7 +25,7 @@ function empty(target,message){target.replaceChildren(el("div","empty",message))
 function setTheme(mode){const actual=mode==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):mode;document.body.dataset.theme=actual;localStorage.setItem("mayg_theme",mode);document.querySelectorAll("[data-theme]").forEach(b=>b.classList.toggle("active",b.dataset.theme===mode));$("themeToggle").textContent=actual==="dark"?"☼":"☾";}
 function showLogin(){$("loginView").hidden=false;$("app").hidden=true;}
 function showApp(){$("loginView").hidden=true;$("app").hidden=false;}
-function switchPage(page){const names={overview:"Dashboard",messages:"SMS Manager",conversations:"Conversations",ai:"AI Assistant","ai-providers":"Provider Manager","ai-models":"Models Explorer","ai-health":"AI Health",commands:"Command Center",devices:"Devices",contacts:"Contacts",users:"Users & Roles",security:"Security",activity:"Activity Logs",settings:"Settings"};document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));$("pageCrumb").textContent=names[page]||"Dashboard";document.body.classList.remove("menu-open");$("mobileOverlay").classList.remove("show");if(["ai","ai-providers","ai-models","ai-health"].includes(page)&&isAdmin&&!aiAdminLoaded)loadAiAdminData().catch(e=>notice(e.message,true));}
+function switchPage(page){if(["ai-providers","ai-models","ai-health"].includes(page)&&!isAdmin){notice("Sehemu hii inapatikana kwa Admin pekee.",true);return;}const names={overview:"Dashboard",messages:"SMS Manager",conversations:"Conversations",ai:"AI Assistant","ai-providers":"Provider Manager","ai-models":"Models Explorer","ai-health":"AI Health",commands:"Command Center",devices:"Devices",contacts:"Contacts",users:"Users & Roles",security:"Security",activity:"Activity Logs",settings:"Settings"};document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));$("pageCrumb").textContent=names[page]||"Dashboard";document.body.classList.remove("menu-open");$("mobileOverlay").classList.remove("show");if(["ai","ai-providers","ai-models","ai-health"].includes(page)&&isAdmin&&!aiAdminLoaded)loadAiAdminData().catch(e=>notice(e.message,true));}
 async function loadMe(){profile=await api("/api/auth/me");role=profile.role;isAdmin=profile.is_admin===true;document.querySelectorAll("[data-admin-only]").forEach(x=>x.hidden=!isAdmin);$("aiAdminNotice").hidden=isAdmin;$("avatar").textContent=(profile.label||"M").slice(0,1).toUpperCase();$("profileAvatar").textContent=$("avatar").textContent;$("profileName").textContent=profile.label||"MAYG user";$("profileRole").textContent=isAdmin?"Admin":role;const manager=role!=="viewer";document.querySelectorAll("[data-command],[data-contact-command],#smsForm input,#smsForm textarea,#smsForm button").forEach(x=>x.disabled=!manager);$("sideStatus").textContent=(profile.label||"Mtumiaji")+" • "+(isAdmin?"Admin":role);}
 function renderEventRow(e){const row=el("div","table-row"),main=el("div","row-main"),title=el("b","",(e.number||"Namba haijulikani")+" • "+(e.event_type||"SMS")),sub=el("small","",fmt(e.event_at)+" • "+(e.source||"Bridge")),detail=el("div","row-detail",e.sensitive?"[Ujumbe nyeti umefichwa]":(e.body||""));main.append(title,sub);row.append(main,detail);return row;}
 function renderEvents(){const recent=$("recentEvents"),messages=$("messageList"),activity=$("activityList"),ai=$("aiActivity");const q=($("messageSearch")?.value||"").toLowerCase(),filter=$("messageFilter")?.value||"all";const filtered=events.filter(e=>{const hay=((e.number||"")+" "+(e.body||"")+" "+(e.event_type||"")).toLowerCase();const direction=(e.event_type||"").toLowerCase();return (!q||hay.includes(q))&&(filter==="all"||(filter==="in"?/in|received|incoming|pokelewa/.test(direction):/out|sent|outgoing|tumwa/.test(direction)));});empty(recent,"Bado hakuna matukio.");recent.replaceChildren(...events.slice(0,6).map(renderEventRow));empty(messages,"Hakuna SMS zilizosawazishwa.");messages.replaceChildren(...filtered.map(renderEventRow));const aq=($("activitySearch")?.value||"").toLowerCase();const logs=events.filter(e=>!aq||((e.number||"")+" "+(e.body||"")+" "+(e.event_type||"")).toLowerCase().includes(aq));empty(activity,"Hakuna logs.");activity.replaceChildren(...logs.map(renderEventRow));const aiRows=events.filter(e=>/ai|assistant|model|bot/i.test((e.event_type||"")+" "+(e.source||"")));empty(ai,"Hakuna matukio ya AI yaliyopokelewa.");ai.replaceChildren(...aiRows.slice(0,30).map(renderEventRow));}
@@ -218,17 +218,6 @@ async function runDeviceOperation(kind,payload,output,timeoutMs=120000){
  if(result.status!=="done")throw new Error(result.result||"Amri imeshindwa.");
  return result;
 }
-function renderProviderForm(){
- const slot=$("aiProviderSlot").value,info=aiConfigState[slot]||{};
- $("aiApiUrl").value=info.base_url||"";
- $("aiProviderPreset").value=(info.base_url||"").includes("openrouter.ai")?"openrouter":"custom";
- $("aiApiKey").value="";
- $("aiApiKey").type="password";
- $("aiApiKeyStatus").textContent=info.has_key?"API key ipo: "+info.masked_key+" (imehifadhiwa kwenye Termux).":"Hakuna API key iliyowekwa kwa provider hii.";
- $("aiRevealKey").disabled=!info.has_key;
- $("aiRemoveBackup").hidden=slot!=="backup"||(!info.has_key&&!info.base_url);
- if(aiRevealTimer)clearTimeout(aiRevealTimer);
-}
 function providerDefaults(id){
  return {openrouter:"https://openrouter.ai/api/v1",groq:"https://api.groq.com/openai/v1",gemini:"https://generativelanguage.googleapis.com/v1beta",cloudflare:"https://api.cloudflare.com/client/v4",sambanova:"https://api.sambanova.ai/v1",cohere:"https://api.cohere.com"}[id]||"";
 }
@@ -327,7 +316,6 @@ async function discoverProviderCatalog(){
 }
 async function loadAiAdminData(){
  if(!isAdmin)return;
- $("aiConfigOutput").textContent="Inasoma mipangilio ya provider…";
  await refreshProviders();
  aiAdminLoaded=true;
  await loadFreeModels();
@@ -374,51 +362,6 @@ async function loadFreeModels(){
   output.textContent="Imepatikana "+freeModels.length+" kati ya "+total+" modeli za bure…";
  }while(offset!==null&&offset!==undefined&&freeModels.length<1000);
  output.textContent=freeModels.length?("Zimepatikana modeli "+freeModels.length+" kati ya "+total+". Zote zinaweza kuchujwa kwa provider na kujaribiwa."):("Hakuna free model iliyothibitishwa. Hakikisha URL, API key na endpoint /models ni sahihi.");
-}
-async function revealAiKey(){
- if(!isAdmin)return;
- const slot=$("aiProviderSlot").value,output=$("aiConfigOutput");
- output.textContent="Inaomba ufichuaji wa mara moja…";
- try{
-  const q=await sendCommand("ai_config_reveal",{slot});
-  const done=await waitCommand(q.id,output,120000);
-  if(!done||done.status!=="done")throw new Error(done?.result||"Imeshindwa kuonyesha API key.");
-  const response=await api("/api/commands/"+encodeURIComponent(q.id)+"/secret-result");
-  $("aiApiKey").value=response.secret||"";
-  $("aiApiKey").type="text";
-  $("aiApiKeyStatus").textContent="API key imeonyeshwa kwa muda. Itafichwa yenyewe baada ya sekunde 20.";
-  if(aiRevealTimer)clearTimeout(aiRevealTimer);
-  aiRevealTimer=setTimeout(()=>{$("aiApiKey").value="";$("aiApiKey").type="password";$("aiApiKeyStatus").textContent="Sehemu ya API key imefutwa kiotomatiki.";},20000);
-  output.textContent="API key imeonyeshwa mara moja. Bridge imefunga matokeo yake baada ya kusoma.";
- }catch(e){output.textContent=e.message;notice(e.message,true);}
-}
-async function saveAiProvider(){
- if(!isAdmin)return;
- const slot=$("aiProviderSlot").value,output=$("aiConfigOutput");
- const payload={slot,base_url:$("aiApiUrl").value.trim(),api_key:$("aiApiKey").value.trim()};
- if(!payload.api_key)delete payload.api_key;
- output.textContent="Inahifadhi provider kwenye Termux…";
- try{
-  const result=await runDeviceOperation("ai_config_update",payload,output,120000);
-  const data=JSON.parse(result.result);
-  aiConfigState=data.config||aiConfigState;
-  $("aiApiKey").value="";$("aiApiKey").type="password";
-  if(aiRevealTimer)clearTimeout(aiRevealTimer);
-  renderProviderForm();
-  output.textContent="Mipangilio imehifadhiwa kwenye .env ya Termux. Orodha ya modeli itagunduliwa upya.";
-  await loadFreeModels();
-  notice("Provider ya AI imehifadhiwa.");
- }catch(e){output.textContent=e.message;notice(e.message,true);}
-}
-async function removeBackupProvider(){
- if(!isAdmin)return;
- if(!confirm("Una uhakika unataka kuondoa provider akiba?"))return;
- const output=$("aiConfigOutput");
- try{
-  const result=await runDeviceOperation("ai_config_update",{slot:"backup",remove:true},output,120000);
-  const data=JSON.parse(result.result);aiConfigState=data.config||aiConfigState;
-  renderProviderForm();await loadFreeModels();notice("Provider akiba imeondolewa.");
- }catch(e){output.textContent=e.message;notice(e.message,true);}
 }
 async function testSelectedFreeModel(){
  const item=selectedModel(),prompt=($("aiModelPrompt").value.trim()||$("aiTestPrompt").value.trim()),output=$("aiModelsOutput");
@@ -488,16 +431,16 @@ $("pickConversationContact").addEventListener("click",()=>pickPhoneContact($("co
 
 $("aiTestForm").addEventListener("submit",e=>{e.preventDefault();runAiTest($("aiTestPrompt").value.trim());});
 
-$("aiProviderSlot").addEventListener("change",renderProviderForm);
+
 $("aiProviderType").addEventListener("change",renderProviderWizard);
 $("aiProviderSave").addEventListener("click",saveProviderWizard);
 $("aiProviderReveal").addEventListener("click",revealProviderKey);
 $("aiProviderRefresh").addEventListener("click",()=>refreshProviders().catch(e=>notice(e.message,true)));
 $("aiProviderDiscover").addEventListener("click",discoverProviderCatalog);
-$("aiProviderPreset").addEventListener("change",()=>{if($("aiProviderPreset").value==="openrouter")$("aiApiUrl").value="https://openrouter.ai/api/v1";else $("aiApiUrl").focus();});
-$("aiRevealKey").addEventListener("click",revealAiKey);
-$("aiSaveProvider").addEventListener("click",saveAiProvider);
-$("aiRemoveBackup").addEventListener("click",removeBackupProvider);
+
+
+
+
 $("aiDiscoverModels").addEventListener("click",()=>loadFreeModels().catch(e=>{$("aiModelsOutput").textContent=e.message;notice(e.message,true);}));
 $("aiModelProviderFilter").addEventListener("change",renderFreeModelOptions);
 $("aiFreeModelSelect").addEventListener("change",()=>{$("aiChooseModel").disabled=!selectedModel()?.tested;});
