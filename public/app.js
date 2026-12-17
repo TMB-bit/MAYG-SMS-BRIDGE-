@@ -262,10 +262,11 @@ async function refreshProviders(){
 async function saveProviderWizard(){
  if(!isAdmin)return;
  const provider=$("aiProviderType").value,api_key=$("aiProviderApiKey").value.trim();
+  const savedProfile=aiProviders.find(x=>x.id===provider);
  const base_url=providerDefaults(provider),account_id=$("aiProviderAccountId").value.trim(),free_tier=$("aiProviderFreeTier").checked;
  const out=$("aiProviderSaveOutput");
- if(!api_key){notice("Weka API key ya provider uliyochagua.",true);return;}
- if(provider==="cloudflare"&&!account_id){notice("Cloudflare Account ID inahitajika.",true);return;}
+  if(!api_key&&!savedProfile?.configured){notice("Weka API key ya provider uliyochagua.",true);return;}
+  if(provider==="cloudflare"&&!account_id&&!savedProfile?.configured){notice("Cloudflare Account ID inahitajika.",true);return;}
  $("aiProviderSave").disabled=true;
  out.textContent="Inahifadhi provider kupitia Bridge kwenda Termux…";
  try{
