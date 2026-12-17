@@ -19,3 +19,16 @@
 #aiConfigOutput,#aiModelsOutput{margin-top:14px}
 #aiRemoveBackup{margin-left:auto}
 @media(max-width:760px){#aiModelsOutput .table-row{display:grid}#aiModelsOutput .row-detail{max-width:100%;text-align:left}#aiRemoveBackup{margin-left:0}}
+
+/* Two-step provider setup wizard */
+.provider-wizard{display:grid;gap:18px}
+.provider-step{display:grid;gap:16px;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface-2,rgba(127,145,170,.06))}
+.provider-step[hidden]{display:none!important}
+.wizard-step-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:2px}
+.wizard-step-number{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:50%;background:var(--accent);color:white;font-weight:800}
+.wizard-step-heading .helper{margin:5px 0 0}
+.provider-step>label{display:grid;gap:7px;font-size:12px;font-weight:700;color:var(--muted)}
+.provider-step>label input,.provider-step>label select{width:100%}
+.provider-step-status .command-output{min-height:48px}
+.provider-configured>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.provider-configured .table-list{margin-top:8px}
