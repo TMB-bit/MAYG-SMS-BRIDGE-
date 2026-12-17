@@ -25,7 +25,7 @@ function empty(target,message){target.replaceChildren(el("div","empty",message))
 function setTheme(mode){const actual=mode==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):mode;document.body.dataset.theme=actual;localStorage.setItem("mayg_theme",mode);document.querySelectorAll("[data-theme]").forEach(b=>b.classList.toggle("active",b.dataset.theme===mode));$("themeToggle").textContent=actual==="dark"?"☼":"☾";}
 function showLogin(){$("loginView").hidden=false;$("app").hidden=true;}
 function showApp(){$("loginView").hidden=true;$("app").hidden=false;}
-function switchPage(page){const names={overview:"Dashboard",messages:"SMS Manager",conversations:"Conversations",ai:"AI Assistant",commands:"Command Center",devices:"Devices",contacts:"Contacts",users:"Users & Roles",security:"Security",activity:"Activity Logs",settings:"Settings"};document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));$("pageCrumb").textContent=names[page]||"Dashboard";document.body.classList.remove("menu-open");$("mobileOverlay").classList.remove("show");if(page==="ai"&&isAdmin&&!aiAdminLoaded)loadAiAdminData().catch(e=>notice(e.message,true));}
+function switchPage(page){const names={overview:"Dashboard",messages:"SMS Manager",conversations:"Conversations",ai:"AI Assistant","ai-providers":"Provider Manager","ai-models":"Models Explorer","ai-health":"AI Health",commands:"Command Center",devices:"Devices",contacts:"Contacts",users:"Users & Roles",security:"Security",activity:"Activity Logs",settings:"Settings"};document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="page-"+page));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));$("pageCrumb").textContent=names[page]||"Dashboard";document.body.classList.remove("menu-open");$("mobileOverlay").classList.remove("show");if(["ai","ai-providers","ai-models","ai-health"].includes(page)&&isAdmin&&!aiAdminLoaded)loadAiAdminData().catch(e=>notice(e.message,true));}
 async function loadMe(){profile=await api("/api/auth/me");role=profile.role;isAdmin=profile.is_admin===true;document.querySelectorAll("[data-admin-only]").forEach(x=>x.hidden=!isAdmin);$("aiAdminNotice").hidden=isAdmin;$("avatar").textContent=(profile.label||"M").slice(0,1).toUpperCase();$("profileAvatar").textContent=$("avatar").textContent;$("profileName").textContent=profile.label||"MAYG user";$("profileRole").textContent=isAdmin?"Admin":role;const manager=role!=="viewer";document.querySelectorAll("[data-command],[data-contact-command],#smsForm input,#smsForm textarea,#smsForm button").forEach(x=>x.disabled=!manager);$("sideStatus").textContent=(profile.label||"Mtumiaji")+" • "+(isAdmin?"Admin":role);}
 function renderEventRow(e){const row=el("div","table-row"),main=el("div","row-main"),title=el("b","",(e.number||"Namba haijulikani")+" • "+(e.event_type||"SMS")),sub=el("small","",fmt(e.event_at)+" • "+(e.source||"Bridge")),detail=el("div","row-detail",e.sensitive?"[Ujumbe nyeti umefichwa]":(e.body||""));main.append(title,sub);row.append(main,detail);return row;}
 function renderEvents(){const recent=$("recentEvents"),messages=$("messageList"),activity=$("activityList"),ai=$("aiActivity");const q=($("messageSearch")?.value||"").toLowerCase(),filter=$("messageFilter")?.value||"all";const filtered=events.filter(e=>{const hay=((e.number||"")+" "+(e.body||"")+" "+(e.event_type||"")).toLowerCase();const direction=(e.event_type||"").toLowerCase();return (!q||hay.includes(q))&&(filter==="all"||(filter==="in"?/in|received|incoming|pokelewa/.test(direction):/out|sent|outgoing|tumwa/.test(direction)));});empty(recent,"Bado hakuna matukio.");recent.replaceChildren(...events.slice(0,6).map(renderEventRow));empty(messages,"Hakuna SMS zilizosawazishwa.");messages.replaceChildren(...filtered.map(renderEventRow));const aq=($("activitySearch")?.value||"").toLowerCase();const logs=events.filter(e=>!aq||((e.number||"")+" "+(e.body||"")+" "+(e.event_type||"")).toLowerCase().includes(aq));empty(activity,"Hakuna logs.");activity.replaceChildren(...logs.map(renderEventRow));const aiRows=events.filter(e=>/ai|assistant|model|bot/i.test((e.event_type||"")+" "+(e.source||"")));empty(ai,"Hakuna matukio ya AI yaliyopokelewa.");ai.replaceChildren(...aiRows.slice(0,30).map(renderEventRow));}
@@ -230,7 +230,7 @@ function renderProviderForm(){
  if(aiRevealTimer)clearTimeout(aiRevealTimer);
 }
 function providerDefaults(id){
- return {openrouter:"https://openrouter.ai/api/v1",groq:"https://api.groq.com/openai/v1",gemini:"https://generativelanguage.googleapis.com/v1beta",cloudflare:"https://api.cloudflare.com/client/v4",sambanova:"https://api.sambanova.ai/v1",cohere:"https://api.cohere.com/v2"}[id]||"";
+ return {openrouter:"https://openrouter.ai/api/v1",groq:"https://api.groq.com/openai/v1",gemini:"https://generativelanguage.googleapis.com/v1beta",cloudflare:"https://api.cloudflare.com/client/v4",sambanova:"https://api.sambanova.ai/v1",cohere:"https://api.cohere.com"}[id]||"";
 }
 function renderProviderStatus(){
  const root=$("aiProviderStatusList");
@@ -247,7 +247,7 @@ function renderProviderStatus(){
 }
 function renderProviderWizard(){
  const id=$("aiProviderType").value,profile=aiProviders.find(x=>x.id===id);
- $("aiProviderBaseUrl").value=profile?.configured?profile.base_url:providerDefaults(id);
+ $("aiProviderBaseUrl").value=providerDefaults(id);
  $("aiProviderAccountWrap").hidden=id!=="cloudflare";
  if(aiRevealTimer){clearTimeout(aiRevealTimer);aiRevealTimer=null;}
  $("aiProviderApiKey").value="";
@@ -269,7 +269,7 @@ async function refreshProviders(){
 async function saveProviderWizard(){
  if(!isAdmin)return;
  const provider=$("aiProviderType").value,api_key=$("aiProviderApiKey").value.trim();
- const base_url=$("aiProviderBaseUrl").value.trim(),account_id=$("aiProviderAccountId").value.trim();
+ const base_url=providerDefaults(provider),account_id=$("aiProviderAccountId").value.trim();
  const out=$("aiProviderSaveOutput");
  if(!api_key){notice("Weka API key ya provider uliyochagua.",true);return;}
  if(provider==="cloudflare"&&!account_id){notice("Cloudflare Account ID inahitajika.",true);return;}
