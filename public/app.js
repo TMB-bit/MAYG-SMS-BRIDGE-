@@ -62,11 +62,6 @@ const commandCatalog={
   {label:"Washa majibu ya AI",command:".ai washa",description:"Huwasha majibu ya AI baada ya kuthibitisha modeli za bure."},
   {label:"Simamisha majibu ya AI",command:".ai zima",description:"Husimamisha majibu ya AI; Bridge itaendelea kufanya kazi."}
  ],
- env:[
-  {label:"Hali ya ENV (siri zimefichwa)",command:".env hali",description:"Hukagua kama mipangilio muhimu ipo bila kuonyesha API keys au siri."},
-  {label:"Jaribu ENV",command:".env test",description:"Hukagua AI, Bridge na enrollment secret bila kuonyesha thamani za siri."},
-  {label:"Weka upya modeli za ENV",command:".env reset-models",description:"Huondoa uteuzi wa modeli uliohifadhiwa ili ugunduzi ufanyike tena."}
- ],
  sms:[
   {label:"Hali ya SMS",command:".sms hali",description:"Hesabu SMS zilizohifadhiwa na contacts."},
   {label:"SMS zilizopokelewa",command:".sms zilizopokelewa",description:"Huonyesha SMS za mwisho zilizopokelewa."},
@@ -117,7 +112,6 @@ const commandCatalog={
   {label:"Fungua taarifa za Dashboard",command:".dashboard hali",description:"Huonyesha anwani ya MAYG Dashboard."},
   {label:"Orodha ya watumiaji wa Dashboard",command:".dashboard token orodha",description:"Huonyesha watumiaji, role na hali ya token."},
   {label:"Maelezo ya ruhusa za Dashboard",command:".dashboard ruhusa",description:"Hueleza tofauti ya Manager na Viewer."},
-  {label:"Tengeneza akaunti ya Dashboard",command:".dashboard token mpya {label} {role} {days}",description:"Hutengeneza token mpya ya kuingia Dashboard. Token ni siri; ihifadhi kwa usalama.",confirm:"Tengeneza akaunti mpya ya Dashboard kwa taarifa ulizoweka?",params:[{key:"label",kind:"text",label:"Jina la mtumiaji",help:"Jina litakaloonekana kwenye Dashboard."},{key:"role",kind:"choice",label:"Ruhusa",options:[["manager","Manager — anaweza kutuma amri"],["viewer","Viewer — kusoma tu"]]},{key:"days",kind:"number",label:"Muda wa token (siku)",help:"Weka siku 1 hadi 365."}]}
  ],
  diagnostics:[
   {label:"Diagnostics zote",command:".diagnostics",description:"Hukagua AI, Bridge na taarifa za msingi za mfumo."},
