@@ -37,7 +37,7 @@ POST /api/commands
 Device endpoints: /api/device/enroll, heartbeat, events, poll, result, tokens.
 
 ## Usalama na mipaka
-Weka ENROLLMENT_SECRET na SESSION_SECRET kama secrets ndefu random, tofauti, zisizowekwa GitHub. API keys za AI zibaki kwenye Termux .env. Browser session huhifadhiwa localStorage kama ilivyoombwa; tumia kifaa binafsi. CORS inaruhusu origin moja. Kabla ya production, ongeza rate limiting/WAF, session revocation, retention policy na ukaguzi wa usalama. Command queue inahitaji Termux process na data ya simu viwe online.
+Weka ENROLLMENT_SECRET kama Worker secret; AI_QUEUE_ENCRYPTION_SECRET ni secret ya ziada inayopendekezwa. Ziwekwe kupitia Cloudflare/GitHub Secrets, si kama maandishi ya kawaida kwenye repository. API keys za AI zibaki kwenye Termux .env. Browser session huhifadhiwa localStorage kama ilivyoombwa; tumia kifaa binafsi. CORS inaruhusu origin moja. Kabla ya production, ongeza rate limiting/WAF, session revocation, retention policy na ukaguzi wa usalama. Command queue inahitaji Termux process na data ya simu viwe online.
 
 ## Provider Manager na usalama wa API keys
 
