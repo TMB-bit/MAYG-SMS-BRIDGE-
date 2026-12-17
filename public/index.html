@@ -28,14 +28,14 @@
 <div class="panel-head"><div><h2>Free Models Explorer</h2><p class="muted">Gundua, jaribu na uchague modeli za bure kutoka provider kuu na akiba.</p></div><span id="aiFreeModelCount" class="badge neutral">0 modeli</span></div>
 <section id="aiModelRoles" class="form-grid" aria-live="polite">
 <div class="wide"><strong>MODELI KUU (MAIN)</strong><p id="aiPrimaryModelStatus" class="command-output">Bado hujachagua modeli kuu.</p></div>
-<div class="wide"><strong>FEEDBACK / EMERGENCY</strong><p id="aiFeedbackModelStatus" class="command-output">Bado hujachagua modeli ya akiba.</p></div>
+<div class="wide"><strong>MODELI ZA AKIBA (AUTOMATIC FEEDBACK)</strong><p id="aiFeedbackModelStatus" class="command-output">Modeli zote nyingine za bure zitatumika modeli kuu ikifeli.</p></div>
 </section>
 <div class="form-grid">
 <label>Chuja provider<select id="aiModelProviderFilter"><option value="all">Provider zote</option><option value="primary">Provider kuu</option><option value="backup">Provider akiba</option></select></label>
 <label>Chagua modeli<select id="aiFreeModelSelect"><option value="">Gundua modeli kwanza</option></select></label>
-<div class="wide button-row"><button type="button" id="aiDiscoverModels" class="btn secondary">↻ Gundua free models</button><button type="button" id="aiTestSelectedModel" class="btn primary">Jaribu modeli hii</button><button type="button" id="aiTestAllModels" class="btn secondary">Jaribu zote</button><button type="button" id="aiChooseModel" class="btn primary">WEKA KUWA MAIN</button><button type="button" id="aiSetFeedbackModel" class="btn secondary">WEKA KUWA FEEDBACK / EMERGENCY</button></div>
+<div class="wide button-row"><button type="button" id="aiDiscoverModels" class="btn secondary">↻ Gundua modeli za bure</button><button type="button" id="aiTestSelectedModel" class="btn primary">Jaribu modeli hii</button><button type="button" id="aiTestAllModels" class="btn secondary">Jaribu zote</button><button type="button" id="aiChooseModel" class="btn primary">WEKA KUWA MODELI KUU</button></div>
 </div>
-<p class="helper">Jaribio hutumia swali lililoandikwa kwenye AI Playground hapo chini. Mfumo huainisha modeli kuwa bure pale provider anaporudisha bei ya input na output ikiwa sifuri.</p>
+<p class="helper">Chagua na ujaribu modeli moja kisha iweke kuwa MODELI KUU. Modeli nyingine zote zilizogunduliwa kuwa bure zitakuwa akiba ya kiotomatiki: MAYG itajaribu kuu kwanza, ikifeli itajaribu nyingine moja baada ya nyingine. Huhitaji kuchagua feedback moja moja. Mfumo hukubali modeli zenye bei ya input na output iliyo wazi kuwa sifuri.</p>
 <div id="aiModelsOutput" class="command-output">Bado hakuna orodha ya modeli.</div>
 </article>
 <article class="panel" id="aiHealthPanel" data-admin-only hidden><div class="panel-head"><div><h2>AI Health Monitor & Performance</h2><p class="muted">Mafanikio, makosa, muda wa majibu na modeli zinazofanya vizuri.</p></div><button type="button" id="aiRefreshHealth" class="btn secondary">Sasisha ripoti</button></div><div id="aiHealthOutput" class="command-output">Bonyeza Sasisha ripoti kuona hali ya AI.</div></article><article class="panel" id="aiAdminNotice" hidden><h2>Usimamizi wa AI</h2><p class="muted">Mipangilio ya provider na API keys inapatikana kwa Admin pekee. Akaunti hii inaweza kutumia AI Playground ikiwa ina ruhusa ya kawaida.</p></article>
