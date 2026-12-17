@@ -238,6 +238,7 @@ function renderProviderStatus(){
 function renderProviderWizard(){
  const id=$("aiProviderType").value,profile=aiProviders.find(x=>x.id===id);
  $("aiProviderBaseUrl").value=providerDefaults(id);
+ $("aiProviderChosen").textContent=$("aiProviderType").selectedOptions[0]?.textContent||id;
  $("aiProviderAccountWrap").hidden=id!=="cloudflare";
  const freeTierSupported=["groq","gemini","cloudflare"].includes(id);
  $("aiProviderFreeTierWrap").hidden=!freeTierSupported;
@@ -245,9 +246,21 @@ function renderProviderWizard(){
  if(aiRevealTimer){clearTimeout(aiRevealTimer);aiRevealTimer=null;}
  $("aiProviderApiKey").value="";
  $("aiProviderApiKey").type="password";
- $("aiProviderSave").textContent=profile?.configured?"Sasisha Provider":"Hifadhi Provider";
+ $("aiProviderSave").textContent=profile?.configured?"Thibitisha na Sasisha":"Thibitisha na Hifadhi";
  $("aiProviderReveal").disabled=!profile?.configured;
- $("aiProviderSaveOutput").textContent=profile?.configured?"Provider hii imesanidiwa. Weka key mpya kubadilisha key iliyopo.":"Weka API key ili kusanidi provider.";
+ $("aiProviderSaveOutput").textContent=profile?.configured?"Provider hii imesanidiwa. Weka key mpya kubadilisha key iliyopo.":"Utaombwa API key kwenye hatua inayofuata.";
+ $("aiProviderStepOne").hidden=false;
+ $("aiProviderStepTwo").hidden=true;
+}
+function goProviderCredentials(){
+ $("aiProviderChosen").textContent=$("aiProviderType").selectedOptions[0]?.textContent||$("aiProviderType").value;
+ $("aiProviderStepOne").hidden=true;
+ $("aiProviderStepTwo").hidden=false;
+ $("aiProviderApiKey").focus();
+}
+function backProviderSelection(){
+ $("aiProviderStepTwo").hidden=true;
+ $("aiProviderStepOne").hidden=false;
 }
 async function refreshProviders(){
  if(!isAdmin)return;
@@ -443,6 +456,8 @@ $("aiTestForm").addEventListener("submit",e=>{e.preventDefault();runAiTest($("ai
 
 
 $("aiProviderType").addEventListener("change",renderProviderWizard);
+$("aiProviderNext").addEventListener("click",goProviderCredentials);
+$("aiProviderBack").addEventListener("click",backProviderSelection);
 $("aiProviderSave").addEventListener("click",saveProviderWizard);
 $("aiProviderReveal").addEventListener("click",revealProviderKey);
 $("aiProviderRefresh").addEventListener("click",()=>refreshProviders().catch(e=>notice(e.message,true)));
