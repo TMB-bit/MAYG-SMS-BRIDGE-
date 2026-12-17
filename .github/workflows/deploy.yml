@@ -72,7 +72,7 @@ jobs:
           if [ -n "$ENROLLMENT_SECRET" ]; then
             printf '%s' "$ENROLLMENT_SECRET" | npx wrangler secret put ENROLLMENT_SECRET
           else
-            echo "::warning::MAYG_ENROLLMENT_SECRET is not configured; device enrollment will remain unavailable."
+            echo "::notice::MAYG_ENROLLMENT_SECRET was not supplied; the deployment leaves any existing Worker ENROLLMENT_SECRET unchanged. Add the repository secret before first-time enrollment on a new Worker."
           fi
       - name: Configure optional Worker AI queue encryption secret
         env:
