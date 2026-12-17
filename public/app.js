@@ -229,6 +229,7 @@ function renderProviderStatus(){
   main.append(el("b","",item.label+" • "+(item.configured?"Imesanidiwa":"Haijawekwa")));
   main.append(el("small","",item.masked_key?"API key: "+item.masked_key:"API key haipo"));
   main.append(el("small","",item.base_url||""));
+   if(item.free_tier_enabled)main.append(el("small","", "Free-tier mode imewashwa"));
   row.append(main,el("span","badge "+(item.configured?"good":"neutral"),item.configured?"Ready":"Missing"));
   return row;
  });
