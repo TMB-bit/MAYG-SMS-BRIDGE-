@@ -20,7 +20,7 @@ const $=id=>document.getElementById(id);let token=localStorage.getItem("mayg_ses
 /* Bind mobile navigation immediately, before optional admin widgets can fail. */
 function closeSidebar(){document.body.classList.remove("menu-open");$("mobileOverlay")?.classList.remove("show");$("menuToggle")?.setAttribute("aria-expanded","false");}
 function toggleSidebar(){const open=!document.body.classList.contains("menu-open");document.body.classList.toggle("menu-open",open);$("mobileOverlay")?.classList.toggle("show",open);$("menuToggle")?.setAttribute("aria-expanded",String(open));}
-$("menuToggle")?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleSidebar();});
+document.addEventListener("click",e=>{const button=e.target?.closest?.("#menuToggle");if(!button)return;e.preventDefault();e.stopPropagation();toggleSidebar();},true);
 $("mobileOverlay")?.addEventListener("click",closeSidebar);
 window.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar();});
 
@@ -486,7 +486,7 @@ async function chooseFreeModel(){
  }catch(e){output.textContent=e.message;notice(e.message,true);}
 }
 
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginError").textContent="";try{const r=await api("/api/auth/login",{method:"POST",body:JSON.stringify({token:$("token").value.trim()})});token=r.token;localStorage.setItem("mayg_session",token);await loadMe();showApp();await refresh();switchPage("overview");}catch(x){$("loginError").textContent=x.message;}});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginError").textContent="";try{const r=await api("/api/auth/login",{method:"POST",body:JSON.stringify({token:$("token").value.trim(),remember:$("rememberDevice")?.checked===true})});token=r.token;localStorage.setItem("mayg_session",token);await loadMe();showApp();await refresh();switchPage("overview");}catch(x){$("loginError").textContent=x.message;}});
 $("logout").addEventListener("click",logout);$("settingsLogout").addEventListener("click",logout);
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.go)));
