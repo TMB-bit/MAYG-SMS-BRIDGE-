@@ -35,3 +35,6 @@
 
 /* Reliable mobile sidebar visibility and touch interaction */
 @media(max-width:760px){body.menu-open{overflow:hidden}body.menu-open .sidebar{transform:translateX(0)!important;visibility:visible;pointer-events:auto}body.menu-open .mobile-overlay{display:block!important;opacity:1;pointer-events:auto}#menuToggle{position:relative;z-index:30;touch-action:manipulation}.sidebar{will-change:transform}}
+
+/* Tablet and Android phones may report a CSS viewport wider than 760px. */
+@media(max-width:900px){.sidebar{transform:translateX(-105%);transition:transform .22s;width:270px;box-shadow:var(--shadow)}body.menu-open .sidebar{transform:translateX(0)!important;visibility:visible;pointer-events:auto}.main-area{margin-left:0}.mobile-only{display:block}body.menu-open{overflow:hidden}.mobile-overlay{position:fixed;inset:0;background:#02081780;z-index:19;display:none}.mobile-overlay.show{display:block!important;opacity:1;pointer-events:auto}#menuToggle{position:relative;z-index:30;display:block;touch-action:manipulation}}
