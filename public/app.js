@@ -476,7 +476,8 @@ $("aiTestForm").addEventListener("submit",e=>{e.preventDefault();runAiTest($("ai
 $("aiProviderType").addEventListener("change",renderProviderWizard);
 $("aiProviderNext").addEventListener("click",goProviderCredentials);
 $("aiProviderBack").addEventListener("click",backProviderSelection);
-$("aiProviderSave").addEventListener("click",saveProviderWizard);\n$("aiProviderValidateOnly").addEventListener("click",validateSavedProviderOnly);
+$("aiProviderSave").addEventListener("click",saveProviderWizard);
+$("aiProviderValidateOnly").addEventListener("click",validateSavedProviderOnly);
 $("aiProviderReveal").addEventListener("click",revealProviderKey);
 $("aiProviderRefresh").addEventListener("click",()=>refreshProviders().catch(e=>notice(e.message,true)));
 $("aiProviderDiscover").addEventListener("click",discoverProviderCatalog);
