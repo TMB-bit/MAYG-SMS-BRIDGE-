@@ -238,7 +238,7 @@ function renderProviderWizard(){
  const id=$("aiProviderType").value,profile=aiProviders.find(x=>x.id===id);
  $("aiProviderBaseUrl").value=providerDefaults(id);
  $("aiProviderAccountWrap").hidden=id!=="cloudflare";
- const freeTierSupported=["groq","gemini","cloudflare","cohere"].includes(id);
+ const freeTierSupported=["groq","gemini","cloudflare"].includes(id);
  $("aiProviderFreeTierWrap").hidden=!freeTierSupported;
  $("aiProviderFreeTier").checked=!!profile?.free_tier_enabled;
  if(aiRevealTimer){clearTimeout(aiRevealTimer);aiRevealTimer=null;}
