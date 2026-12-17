@@ -37,14 +37,181 @@ async function refresh(){try{const [d,c,e]=await Promise.all([api("/api/dashboar
 async function sendCommand(kind,payload={}){try{const queued=await api("/api/commands",{method:"POST",body:JSON.stringify({kind,payload})});notice("Amri imewekwa kwenye foleni ya kifaa.");await refresh();return queued;}catch(e){notice(e.message,true);throw e;}}
 async function waitCommand(id,output,timeoutMs=45000){const end=Date.now()+timeoutMs;while(Date.now()<end){await new Promise(r=>setTimeout(r,2000));await refresh();const c=commands.find(x=>x.id===id);if(c&&["done","failed"].includes(c.status)){output.textContent=(c.status==="done"?"IMEKAMILIKA\n":"IMESHINDWA\n")+(c.result||"Hakuna maelezo.");return c;} }output.textContent="Bado inasubiri kifaa cha Termux. Hakikisha MAYG inaendelea kufanya kazi kwenye simu.";return null;}
 const commandCatalog={
- ai:[["Hali ya AI",".ai hali"],["Ripoti ya AI",".ai ripoti"],["Jaribu modeli zote",".ai jaribu zote"],["Modeli zinazotumika",".ai modeli"],["Modeli kuu",".ai modeli kuu"],["Modeli akiba",".ai modeli akiba"],["Gundua modeli upya",".ai modeli badilisha"],["Futa cache ya modeli",".ai cache futa"],["Washa majibu ya AI",".ai washa"],["Simamisha majibu ya AI",".ai zima"]],
- sms:[["Hali ya SMS",".sms hali"],["SMS zilizopokelewa",".sms zilizopokelewa"],["SMS zilizotumwa",".sms zilizotumwa"],["Historia ya SMS",".sms historia"],["Hesabu za SMS",".sms hesabu"],["Jaribu ruhusa za SMS",".sms test"],["Sawazisha SMS na contacts",".sms sync"]],
- conversations:[["Mazungumzo yanayoendelea",".mazungumzo"],["Mazungumzo ya bot",".mazungumzo yanayoendelea"]],
- bridge:[["Hali ya Bridge",".bridge hali"],["Tuma heartbeat",".bridge heartbeat"],["Jaribu Bridge",".bridge test"],["Sawazisha Bridge",".bridge sync"]],
- security:[["Hali ya usalama",".usalama hali"],["Ripoti ya usalama",".usalama ripoti"],["Jaribu ulinzi",".jaribu usalama"],["Historia ya SMS nyeti",".usalama historia"]],
- system:[["Hali ya mfumo",".hali"],["Muda na toleo",".muda"],["Diagnostics za usalama",".diagnostics security"],["Msaada wa amri",".msaada"]]
+ system:[
+  {label:"Hali ya mfumo",command:".hali",description:"Huonyesha kama MAYG imewashwa, uthibitisho wa mmiliki, AI na Bridge."},
+  {label:"Muda wa mfumo",command:".muda",description:"Huonyesha muda wa kifaa na toleo la MAYG."},
+  {label:"Toleo la MAYG",command:".toleo",description:"Huonyesha toleo la programu."},
+  {label:"Angalia log",command:".log",description:"Hukuelekeza mahali pa kuona log za Termux."},
+  {label:"Msaada wa amri zote",command:".msaada",description:"Huonyesha makundi ya amri zinazopatikana."},
+  {label:"Msaada wa kundi la SMS",command:".msaada sms",description:"Huonyesha amri za SMS."},
+  {label:"Msaada wa kundi la AI",command:".msaada ai",description:"Huonyesha amri za AI."}
+ ],
+ ai:[
+  {label:"Hali ya AI",command:".ai hali",description:"Hali ya AI, modeli ya mwisho na hitilafu ya mwisho."},
+  {label:"Ripoti ya AI",command:".ai ripoti",description:"Hufanya majaribio ya provider/modeli na kutoa ripoti."},
+  {label:"Jaribu modeli zote",command:".ai jaribu zote",description:"Hujaribu modeli za AI zinazopatikana."},
+  {label:"Jaribu modeli kuu/akiba",command:".jaribu modeli",description:"Hujaribu provider kuu na ya akiba."},
+  {label:"Jaribu akili",command:".jaribu akili",description:"Hujaribu uwezo wa AI."},
+  {label:"Ripoti ya majaribio",command:".ripoti ya majaribio",description:"Huonyesha matokeo ya majaribio ya modeli."},
+  {label:"Orodha ya modeli",command:".ai modeli",description:"Hugundua na kuonyesha idadi ya modeli za bure."},
+  {label:"Modeli inayotumika sasa",command:".ai modeli sasa",description:"Huonyesha modeli ya sasa na hitilafu ya mwisho."},
+  {label:"Modeli kuu",command:".ai modeli kuu",description:"Huonyesha provider kuu iliyosanidiwa."},
+  {label:"Provider ya akiba",command:".ai modeli akiba",description:"Huonyesha provider ya akiba iliyosanidiwa."},
+  {label:"Gundua modeli upya",command:".ai modeli badilisha",description:"Hufuta uchaguzi wa zamani na kugundua modeli upya."},
+  {label:"Futa cache ya modeli",command:".ai cache futa",description:"Hufuta cache ya modeli; modeli zitagunduliwa tena."},
+  {label:"Washa majibu ya AI",command:".ai washa",description:"Huwasha majibu ya AI baada ya kuthibitisha modeli za bure."},
+  {label:"Simamisha majibu ya AI",command:".ai zima",description:"Husimamisha majibu ya AI; Bridge itaendelea kufanya kazi."}
+ ],
+ env:[
+  {label:"Hali ya ENV (siri zimefichwa)",command:".env hali",description:"Hukagua kama mipangilio muhimu ipo bila kuonyesha API keys au siri."},
+  {label:"Jaribu ENV",command:".env test",description:"Hukagua AI, Bridge na enrollment secret bila kuonyesha thamani za siri."},
+  {label:"Weka upya modeli za ENV",command:".env reset-models",description:"Huondoa uteuzi wa modeli uliohifadhiwa ili ugunduzi ufanyike tena."}
+ ],
+ sms:[
+  {label:"Hali ya SMS",command:".sms hali",description:"Hesabu SMS zilizohifadhiwa na contacts."},
+  {label:"SMS zilizopokelewa",command:".sms zilizopokelewa",description:"Huonyesha SMS za mwisho zilizopokelewa."},
+  {label:"SMS zilizotumwa",command:".sms zilizotumwa",description:"Huonyesha SMS za mwisho zilizotumwa."},
+  {label:"Historia ya SMS",command:".sms historia",description:"Muhtasari wa historia ya SMS kwa namba."},
+  {label:"Hesabu za SMS",command:".sms hesabu",description:"Hesabu ujumbe kwa kila namba."},
+  {label:"Tafuta SMS kwa namba",command:".sms tafuta {number}",description:"Tafuta ujumbe wa namba maalumu.",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua mtu kwenye Contacts au andika namba ya Tanzania, mfano +2557XXXXXXXX."}]},
+  {label:"Sawazisha SMS na Contacts",command:".sms sync",description:"Husoma SMS na Contacts kutoka kwenye simu kupitia Termux:API."},
+  {label:"Jaribu ruhusa za SMS",command:".sms test",description:"Hujaribu kama Termux:API inaweza kusoma SMS."},
+  {label:"Kagua ruhusa za SMS",command:".sms ruhusa",description:"Hukagua upatikanaji wa SMS kupitia Termux:API."}
+ ],
+ conversations:[
+  {label:"Orodha ya mazungumzo ya bot",command:".mazungumzo",description:"Huonyesha mazungumzo ambayo kwa sasa yamekabidhiwa kwa bot."},
+  {label:"Mazungumzo yanayoendelea",command:".mazungumzo yanayoendelea",description:"Huonyesha namba ambazo bot inazishughulikia."},
+  {label:"Angalia hali ya mazungumzo",command:".mazungumzo hali {number}",description:"Huonyesha hali ya bot/mmiliki, idadi ya SMS na session.",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua Contact au andika namba unayotaka kukagua."}]},
+  {label:"Angalia maendeleo ya mazungumzo",command:".maendeleo ya mazungumzo na {number}",description:"Huonyesha maendeleo ya mazungumzo ya namba uliyochagua.",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua Contact au andika namba mwenyewe."}]},
+  {label:"Historia ya mazungumzo",command:".mazungumzo historia {number}",description:"Huonyesha ujumbe wa mwisho wa mazungumzo hayo.",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua Contact au andika namba mwenyewe."}]},
+  {label:"Anzisha mazungumzo ya AI",command:".anzisha mazungumzo na {number}",description:"AI itasoma historia iliyopo na kuanzisha mazungumzo kwa kutuma SMS. Hakikisha namba ni sahihi.",confirm:"Unataka MAYG itume SMS ya kuanzisha mazungumzo kwa namba hii?",params:[{key:"number",kind:"phone",label:"Namba ya mpokeaji",help:"Chagua mtu kwenye Contacts au andika namba mwenyewe."}]},
+  {label:"Kabidhi mazungumzo kwa AI",command:".kabidhi {number}",description:"Hukabidhi mazungumzo ya namba hii kwa AI.",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua Contact au andika namba mwenyewe."}]},
+  {label:"Endelea kuchata kwa AI",command:".endelea kuchata na {number}",description:"Huwasha tena usimamizi wa bot kwa mazungumzo ya namba hii.",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua Contact au andika namba mwenyewe."}]},
+  {label:"Rudisha mazungumzo kwa mmiliki",command:".rudisha {number}",description:"Husimamisha AI kwa mazungumzo haya na kurudisha udhibiti kwa mmiliki.",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua Contact au andika namba mwenyewe."}]},
+  {label:"Simamisha kuchata kwa AI",command:".simamisha kuchata na {number}",description:"Husimamisha bot kwa namba hii bila kufuta historia.",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua Contact au andika namba mwenyewe."}]},
+  {label:"Funga session ya mazungumzo",command:".mazungumzo funga {number}",description:"Hufunga session ya sasa ya mazungumzo.",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua Contact au andika namba mwenyewe."}]},
+  {label:"Kabidhi mazungumzo yote kwa AI",command:".kabidhi zote",description:"Hubadilisha mazungumzo yote yaliyopo yawe chini ya bot.",confirm:"Una uhakika unataka kukabidhi mazungumzo yote kwa AI?"},
+  {label:"Rudisha mazungumzo yote kwa mmiliki",command:".rudisha zote",description:"Hurejesha mazungumzo yote kwa mmiliki.",confirm:"Una uhakika unataka kurudisha mazungumzo yote kwa mmiliki?"}
+ ],
+ owner:[
+  {label:"Hali ya mmiliki na msaidizi",command:".mmiliki hali",description:"Huonyesha uthibitisho wa mmiliki na kama msaidizi amesajiliwa."}
+ ],
+ security:[
+  {label:"Hali ya usalama",command:".usalama hali",description:"Hukagua uthibitisho, AI, namba zilizozuiwa na SMS nyeti."},
+  {label:"Ripoti ya usalama",command:".usalama ripoti",description:"Hutoa muhtasari wa hali ya usalama."},
+  {label:"Jaribu ulinzi",command:".jaribu usalama",description:"Hujaribu vichujio vya ujumbe nyeti."},
+  {label:"Historia ya SMS nyeti",command:".usalama historia",description:"Huonyesha namba zilizokuwa na ujumbe uliotengwa kama nyeti."},
+  {label:"Zuia namba",command:".usalama zuia {number}",description:"Huzuia namba hii kushughulikiwa na AI.",confirm:"Unataka kuzuia namba hii?",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua Contact au andika namba mwenyewe."}]},
+  {label:"Ruhusu namba",command:".usalama ruhusu {number}",description:"Huondoa namba hii kwenye orodha ya waliozuiwa.",params:[{key:"number",kind:"phone",label:"Namba ya simu",help:"Chagua Contact au andika namba mwenyewe."}]}
+ ],
+ bridge:[
+  {label:"Hali ya Bridge",command:".bridge hali",description:"Huonyesha kama Bridge imesanidiwa na Device ID."},
+  {label:"Tuma heartbeat",command:".bridge heartbeat",description:"Hutuma heartbeat ya kifaa kwenda Bridge."},
+  {label:"Jaribu Bridge",command:".bridge test",description:"Hupima mawasiliano ya HTTPS na Bridge."},
+  {label:"Sawazisha Bridge",command:".bridge sync",description:"Husawazisha Contacts na historia ya SMS."},
+  {label:"Taarifa za kifaa",command:".bridge kifaa",description:"Huonyesha Device ID na kama token ipo bila kuifichua."},
+  {label:"Hali ya Device Token",command:".bridge token",description:"Hukagua uwepo wa token bila kuonyesha thamani yake."},
+  {label:"Hitilafu ya Bridge/AI",command:".bridge hitilafu",description:"Huonyesha hitilafu ya mwisho iliyohifadhiwa."}
+ ],
+ dashboard:[
+  {label:"Fungua taarifa za Dashboard",command:".dashboard hali",description:"Huonyesha anwani ya MAYG Dashboard."},
+  {label:"Orodha ya watumiaji wa Dashboard",command:".dashboard token orodha",description:"Huonyesha watumiaji, role na hali ya token."},
+  {label:"Maelezo ya ruhusa za Dashboard",command:".dashboard ruhusa",description:"Hueleza tofauti ya Manager na Viewer."},
+  {label:"Tengeneza akaunti ya Dashboard",command:".dashboard token mpya {label} {role} {days}",description:"Hutengeneza token mpya ya kuingia Dashboard. Token ni siri; ihifadhi kwa usalama.",confirm:"Tengeneza akaunti mpya ya Dashboard kwa taarifa ulizoweka?",params:[{key:"label",kind:"text",label:"Jina la mtumiaji",help:"Jina litakaloonekana kwenye Dashboard."},{key:"role",kind:"choice",label:"Ruhusa",options:[["manager","Manager — anaweza kutuma amri"],["viewer","Viewer — kusoma tu"]]},{key:"days",kind:"number",label:"Muda wa token (siku)",help:"Weka siku 1 hadi 365."}]}
+ ],
+ diagnostics:[
+  {label:"Diagnostics zote",command:".diagnostics",description:"Hukagua AI, Bridge na taarifa za msingi za mfumo."},
+  {label:"Diagnostics za AI",command:".diagnostics ai",description:"Hukagua AI, modeli na hitilafu ya mwisho."},
+  {label:"Diagnostics za SMS",command:".diagnostics sms",description:"Hukagua idadi ya SMS na Contacts."},
+  {label:"Diagnostics za Bridge",command:".diagnostics bridge",description:"Hukagua Bridge na Device ID."},
+  {label:"Diagnostics za hifadhi",command:".diagnostics storage",description:"Hukagua SQLite integrity na njia ya database."},
+  {label:"Diagnostics za usalama",command:".diagnostics security",description:"Hukagua uthibitisho na idadi ya namba zilizozuiwa."},
+  {label:"Tengeneza backup ya database",command:".backup tengeneza",description:"Hutengeneza nakala salama ya SQLite ndani ya Termux.",confirm:"Tengeneza backup mpya ya database?"},
+  {label:"Hali ya backup",command:".backup hali",description:"Huonyesha idadi na backup ya mwisho."},
+  {label:"Matengenezo ya database",command:".matengenezo",description:"Hukagua integrity ya SQLite database."},
+  {label:"Futa cache",command:".cache futa",description:"Hufuta cache ya modeli za AI."}
+ ]
 };
-function populateCommandChoices(){const category=$("commandCategory").value,select=$("commandChoice");select.replaceChildren(new Option("-- Chagua amri --",""));(commandCatalog[category]||[]).forEach(([label,value])=>select.add(new Option(label,value)));select.disabled=!category;$("commandDescription").textContent=category?"Chagua amri; itatekelezwa moja kwa moja.":"Chagua kundi la amri kwanza.";}
+function populateCommandChoices(){
+ const category=$("commandCategory").value,select=$("commandChoice");
+ select.replaceChildren(new Option("-- Chagua amri --",""));
+ (commandCatalog[category]||[]).forEach((item,index)=>select.add(new Option(item.label,String(index))));
+ select.disabled=!category;
+ $("commandDescription").textContent=category?"Chagua amri ili kusoma maelezo na taarifa zinazohitajika.":"Chagua kundi la amri kwanza.";
+ $("commandParams").hidden=true;$("commandParams").replaceChildren();$("runSelectedCommand").disabled=true;
+}
+function selectedCommandItem(){
+ const list=commandCatalog[$("commandCategory").value]||[];
+ const index=Number($("commandChoice").value);
+ return $("commandChoice").value!==""?list[index]||null:null;
+}
+function renderCommandParams(){
+ const item=selectedCommandItem(),wrap=$("commandParams"),run=$("runSelectedCommand");
+ wrap.replaceChildren();wrap.hidden=!item;
+ if(!item){$("commandDescription").textContent="Chagua amri ili kuona maelezo.";run.disabled=true;return;}
+ $("commandDescription").textContent=item.description+(item.confirm?"\nUTHIBITISHO: "+item.confirm:"");
+ (item.params||[]).forEach(param=>{
+  const group=document.createElement("div");group.className="wide";
+  const label=document.createElement("label");label.textContent=param.label;
+  let control;
+  if(param.kind==="choice"){
+   control=document.createElement("select");(param.options||[]).forEach(([v,t])=>control.add(new Option(t,v)));
+  }else{
+   control=document.createElement("input");control.type=param.kind==="phone"?"tel":param.kind==="number"?"number":"text";
+   control.placeholder=param.kind==="phone"?"+2557XXXXXXXX":param.kind==="number"?"Mfano: 30":"Andika hapa";
+   control.inputMode=param.kind==="phone"?"tel":param.kind==="number"?"numeric":"text";
+   if(param.key==="days"){control.min="1";control.max="365";control.value="30";}
+   if(param.kind==="phone"){
+    control.autocomplete="tel";control.id="commandPhoneInput";
+    const row=document.createElement("div");row.className="button-row";
+    const pick=document.createElement("button");pick.type="button";pick.className="btn secondary";pick.textContent="Chagua kwenye Contacts";
+    pick.addEventListener("click",()=>pickPhoneContact(control));
+    row.append(control,pick);group.append(label,row);
+   }
+  }
+  if(param.kind!=="phone")group.append(label,control);
+  control.dataset.commandParam=param.key;
+  if(param.help){const help=document.createElement("p");help.className="helper";help.textContent=param.help;group.append(help);}
+  wrap.append(group);
+ });
+ wrap.hidden=!(item.params||[]).length;
+ run.disabled=false;
+}
+function buildSelectedCommand(){
+ const item=selectedCommandItem();if(!item)return null;
+ let command=item.command;
+ for(const p of item.params||[]){
+  const control=$("commandParams").querySelector('[data-command-param="'+p.key+'"]');
+  const value=(control?.value||"").trim();
+  if(!value)throw new Error("Jaza sehemu: "+p.label+". "+(p.help||""));
+  if(p.kind==="phone"&&!/^(?:\+?[0-9]{7,15}|00[0-9]{7,15})$/.test(value.replace(/[\s()\-]/g,"")))throw new Error("Namba si sahihi. Tumia muundo wa kimataifa, mfano +2557XXXXXXXX.");
+  if(p.key==="days"&&(!/^\d+$/.test(value)||Number(value)<1||Number(value)>365))throw new Error("Muda wa token uwe siku 1 hadi 365.");
+  if(p.key==="label")command=command.replace("{label}",'"'+value.replace(/["\\]/g,"\\$&")+'"');
+  else command=command.replace("{"+p.key+"}",value.replace(/[\s()\-]/g,""));
+ }
+ return {command,item};
+}
+async function executeSelectedCommand(){
+ const out=$("commandOutput"),state=$("commandRunState");
+ try{
+  const built=buildSelectedCommand();if(!built)return;
+  if(built.item.confirm&&!confirm(built.item.confirm+"\n\nAmri: "+built.command))return;
+  await runDashboardCommand(built.command);
+ }catch(e){out.textContent=e.message;state.textContent="Taarifa zinahitajika";state.className="badge warn";notice(e.message,true);}
+}
+async function pickPhoneContact(target){
+ try{
+  if(!("contacts" in navigator)||typeof navigator.contacts.select!=="function"){
+   notice("Kivinjari hiki hakina Contact Picker. Andika namba kwa mkono au fungua Dashboard kwenye Chrome ya Android.",true);return;
+  }
+  const chosen=await navigator.contacts.select(["name","tel"],{multiple:false});
+  const contact=chosen&&chosen[0],numbers=contact?.tel||[];
+  const number=Array.isArray(numbers)?numbers[0]:numbers;
+  if(!number){notice("Contact uliyochagua haina namba ya simu.",true);return;}
+  target.value=String(number).trim();target.dispatchEvent(new Event("input",{bubbles:true}));
+  notice("Contact imechaguliwa: "+(contact.name?.[0]||"Mawasiliano"));
+ }catch(e){if(e.name!=="AbortError")notice("Imeshindwa kusoma Contact. Ruhusu kivinjari au andika namba kwa mkono.",true);}
+}
 async function runDashboardCommand(command){const out=$("commandOutput"),state=$("commandRunState");out.textContent="Inatuma amri kwa MAYG…";state.textContent="Inasubiri";state.className="badge warn";try{const q=await sendCommand("command",{command});if(q?.id){const c=await waitCommand(q.id,out);if(c){state.textContent=c.status==="done"?"Imefanikiwa":"Imeshindwa";state.className="badge "+(c.status==="done"?"good":"bad");}else{state.textContent="Inasubiri kifaa";}}else{state.textContent="Imetumwa";}}catch(e){out.textContent=e.message;state.textContent="Imeshindwa";state.className="badge bad";}}
 async function runAiTest(prompt){const out=$("aiTestResult"),button=$("aiTestButton");button.disabled=true;out.textContent="AI inafanyiwa jaribio…";try{const q=await sendCommand("ai_test",{prompt});if(q?.id){const c=await waitCommand(q.id,out);if(c?.status==="done"){try{const data=JSON.parse(c.result);out.textContent=data.answer+"\n\nModeli: "+data.model+" • Provider: "+data.provider;}catch{out.textContent=c.result||"AI imejibu.";}}}}catch(e){out.textContent=e.message;}finally{button.disabled=false;}}
 function logout(){if(aiRevealTimer)clearTimeout(aiRevealTimer);$("aiApiKey")&&($("aiApiKey").value="");localStorage.removeItem("mayg_session");token="";profile=null;isAdmin=false;aiAdminLoaded=false;showLogin();}
@@ -227,7 +394,10 @@ document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click
 document.querySelectorAll("[data-contact-command]").forEach(b=>b.addEventListener("click",()=>{const number=$("conversationNumber").value.trim();if(!/^\+?[0-9]{7,15}$/.test(number)){notice("Weka namba sahihi ya simu.",true);return;}sendCommand(b.dataset.contactCommand,{number});}));
 $("smsForm").addEventListener("submit",e=>{e.preventDefault();sendCommand("send_sms",{number:$("smsNumber").value.trim(),body:$("smsBody").value.trim()}).then(()=>{$("smsBody").value="";}).catch(()=>{});});
 $("commandCategory").addEventListener("change",populateCommandChoices);
-$("commandChoice").addEventListener("change",e=>{const command=e.target.value;if(command)runDashboardCommand(command);});
+$("commandChoice").addEventListener("change",renderCommandParams);
+$("runSelectedCommand").addEventListener("click",executeSelectedCommand);
+$("pickSmsContact").addEventListener("click",()=>pickPhoneContact($("smsNumber")));
+$("pickConversationContact").addEventListener("click",()=>pickPhoneContact($("conversationNumber")));
 
 $("aiTestForm").addEventListener("submit",e=>{e.preventDefault();runAiTest($("aiTestPrompt").value.trim());});
 
