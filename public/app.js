@@ -17,6 +17,13 @@ document.addEventListener("DOMContentLoaded",()=>{
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 const API_BASE="https://mayg-sms-bridge.mwiseco2025.workers.dev";
 const $=id=>document.getElementById(id);let token=localStorage.getItem("mayg_session")||"",role="viewer",profile=null,events=[],commands=[],dashboard=null,isAdmin=false,aiProviders=[],freeModels=[],aiAdminLoaded=false,aiRevealTimer=null;
+/* Bind mobile navigation immediately, before optional admin widgets can fail. */
+function closeSidebar(){document.body.classList.remove("menu-open");$("mobileOverlay")?.classList.remove("show");$("menuToggle")?.setAttribute("aria-expanded","false");}
+function toggleSidebar(){const open=!document.body.classList.contains("menu-open");document.body.classList.toggle("menu-open",open);$("mobileOverlay")?.classList.toggle("show",open);$("menuToggle")?.setAttribute("aria-expanded",String(open));}
+$("menuToggle")?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleSidebar();});
+$("mobileOverlay")?.addEventListener("click",closeSidebar);
+window.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar();});
+
 function notice(message,error=false){const n=$("notice");n.textContent=message;n.classList.add("show");n.style.borderLeft=error?"3px solid #e36a78":"3px solid var(--accent)";clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.classList.remove("show"),3600);}
 async function api(path,opts={}){const headers={"Content-Type":"application/json",...(opts.headers||{})};if(token)headers.Authorization="Bearer "+token;const r=await fetch(API_BASE+path,{...opts,headers});const data=await r.json().catch(()=>({error:"Jibu la server halisomeki."}));if(!r.ok)throw new Error(data.error||"Ombi limeshindwa.");return data;}
 function fmt(t){return t?new Date(Number(t)*1000).toLocaleString():"—";}
@@ -520,7 +527,7 @@ $("refresh").addEventListener("click",refresh);$("deviceRefresh").addEventListen
 $("messageSearch").addEventListener("input",renderEvents);$("messageFilter").addEventListener("change",renderEvents);$("activitySearch").addEventListener("input",renderEvents);$("conversationSearch").addEventListener("input",renderConversations);$("contactSearch").addEventListener("input",renderContacts);
 $("exportCsv").addEventListener("click",()=>{const rows=[["event_type","number","body","event_at","source","sensitive"],...events.map(e=>[e.event_type,e.number,e.sensitive?"[REDACTED]":e.body,e.event_at,e.source,e.sensitive])];const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=el("a");a.href=url;a.download="mayg-activity.csv";a.click();URL.revokeObjectURL(url);notice("CSV imetengenezwa.");});
 $("themeToggle").addEventListener("click",()=>setTheme(document.body.dataset.theme==="dark"?"light":"dark"));document.querySelectorAll("[data-theme]").forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.theme)));
-function closeSidebar(){document.body.classList.remove("menu-open");$("mobileOverlay").classList.remove("show");$("menuToggle").setAttribute("aria-expanded","false");}function toggleSidebar(){const open=!document.body.classList.contains("menu-open");document.body.classList.toggle("menu-open",open);$("mobileOverlay").classList.toggle("show",open);$("menuToggle").setAttribute("aria-expanded",String(open));} $("menuToggle").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleSidebar();});$("mobileOverlay").addEventListener("click",closeSidebar);window.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar();});
+/* Mobile navigation handlers are registered at startup above. */
 setTheme(localStorage.getItem("mayg_theme")||"system");
 (async()=>{if(token){try{await loadMe();showApp();await refresh();}catch{localStorage.removeItem("mayg_session");token="";showLogin();}}else showLogin();})();
 setInterval(()=>{if(token&&!$("app").hidden)refresh();},30000);
