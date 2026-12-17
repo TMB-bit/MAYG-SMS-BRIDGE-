@@ -252,6 +252,7 @@ function renderProviderWizard(){
  $("aiProviderApiKey").value="";
  $("aiProviderApiKey").type="password";
  $("aiProviderSave").textContent=profile?.configured?"Sasisha Provider":"Hifadhi Provider";
+ $("aiProviderReveal").disabled=!profile?.configured;
  $("aiProviderSaveOutput").textContent=profile?.configured?"Provider hii imesanidiwa. Weka key mpya kubadilisha key iliyopo.":"Weka API key ili kusanidi provider.";
 }
 async function refreshProviders(){
@@ -285,6 +286,22 @@ async function saveProviderWizard(){
   notice(data.saved?"Provider imehifadhiwa.":"Provider haikuhifadhiwa.",!data.saved);
  }catch(e){out.textContent=e.message;notice(e.message,true);}
  finally{$("aiProviderSave").disabled=false;}
+}
+async function revealProviderKey(){
+ if(!isAdmin)return;
+ const provider=$("aiProviderType").value,out=$("aiProviderSaveOutput");
+ out.textContent="Inaomba API key iliyohifadhiwa kwa muda wa sekunde 20…";
+ try{
+  const q=await sendCommand("ai_config_reveal",{provider});
+  const done=await waitCommand(q.id,out,120000);
+  if(!done||done.status!=="done")throw new Error(done?.result||"Imeshindwa kufichua API key.");
+  const response=await api("/api/commands/"+encodeURIComponent(q.id)+"/secret-result");
+  $("aiProviderApiKey").value=response.secret||"";
+  $("aiProviderApiKey").type="text";
+  if(aiRevealTimer)clearTimeout(aiRevealTimer);
+  out.textContent="API key imeonyeshwa kwa muda mfupi; itafichwa na kufutwa baada ya sekunde 20.";
+  aiRevealTimer=setTimeout(()=>{$("aiProviderApiKey").value="";$("aiProviderApiKey").type="password";out.textContent="Sehemu ya API key imefutwa kiotomatiki.";},20000);
+ }catch(e){out.textContent=e.message;notice(e.message,true);}
 }
 async function discoverProviderCatalog(){
  if(!isAdmin)return;
@@ -473,6 +490,7 @@ $("aiTestForm").addEventListener("submit",e=>{e.preventDefault();runAiTest($("ai
 $("aiProviderSlot").addEventListener("change",renderProviderForm);
 $("aiProviderType").addEventListener("change",renderProviderWizard);
 $("aiProviderSave").addEventListener("click",saveProviderWizard);
+$("aiProviderReveal").addEventListener("click",revealProviderKey);
 $("aiProviderRefresh").addEventListener("click",()=>refreshProviders().catch(e=>notice(e.message,true)));
 $("aiProviderDiscover").addEventListener("click",discoverProviderCatalog);
 $("aiProviderPreset").addEventListener("change",()=>{if($("aiProviderPreset").value==="openrouter")$("aiApiUrl").value="https://openrouter.ai/api/v1";else $("aiApiUrl").focus();});
